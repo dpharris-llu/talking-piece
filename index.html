@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Talking Piece">
+<meta name="theme-color" content="#f6efe3">
+<title>The Talking Piece</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f6efe3' stroke='%23a0522d' stroke-width='4'/%3E%3Crect x='28' y='14' width='8' height='36' rx='4' fill='%23a0522d'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6efe3; --paper:#fffaf2; --ink:#2b2420; --muted:#6d625a; --line:#e2d6c4;
+  --accent:#a0522d; --accent2:#2f6f6a; --good:#2e7d4f; --bad:#b23b3b; --warn:#b7791f;
+  --chip:#efe4d2; --shadow:0 2px 10px rgba(60,40,20,.10);
+  --r:14px; --tap:48px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#1d1a17; --paper:#27231f; --ink:#f0e8dc; --muted:#b3a698; --line:#3d362f;
+    --accent:#d9895b; --accent2:#62b3ab; --good:#6cc08f; --bad:#e07a7a; --warn:#e0b35c; --chip:#342e28;
+    --shadow:0 2px 10px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:100vh;padding-bottom:calc(76px + var(--safe-b))}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:2rem} h2{font-size:1.4rem} h3{font-size:1.12rem}
+p{margin:.4em 0 .8em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:var(--tap);padding:10px 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--paper);box-shadow:var(--shadow);cursor:pointer;text-align:left;touch-action:manipulation;
+  transition:transform .06s ease,background .15s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);text-align:center;font-weight:600}
+button.secondary{background:var(--accent2);color:#fff;border-color:var(--accent2);text-align:center;font-weight:600}
+button.ghost{background:transparent;box-shadow:none}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.small{min-height:40px;padding:6px 12px;font-size:.92rem}
+.choice{display:block;width:100%;margin:8px 0;font-size:1.02rem}
+.choice .tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--muted);margin-left:6px;vertical-align:middle}
+.wrap{max-width:900px;margin:0 auto;padding:calc(12px + var(--safe-t)) 14px 20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.grow{flex:1 1 auto!important}
+.muted{color:var(--muted)} .small{font-size:.9rem} .tiny{font-size:.8rem}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--chip);font-size:.82rem;margin:2px 4px 2px 0}
+.chip.bad{background:rgba(178,59,59,.14)} .chip.good{background:rgba(46,125,79,.14)} .chip.warn{background:rgba(183,121,31,.16)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(6px + var(--safe-t)) 14px 6px}
+.topbar .inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:1.1rem}
+.hours{display:flex;gap:3px;align-items:center}
+.hours i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--accent);opacity:1}
+.hours i.used{background:var(--line)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:4px 4px calc(4px + var(--safe-b))}
+.tabs button{flex:1;box-shadow:none;border:none;background:transparent;text-align:center;font-size:.8rem;padding:4px 2px;min-height:56px;color:var(--muted)}
+.tabs button b{display:block;font-size:1.35rem;line-height:1.1}
+.tabs button.on{color:var(--accent);font-weight:700}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter>span{display:block;height:100%;background:var(--accent2)}
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.score{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.score .v{font-size:1.6rem;font-weight:700;font-family:Georgia,serif}
+.score .d{font-size:.8rem}
+.casecard{border-left:6px solid var(--accent)}
+.casecard.prog{border-left-color:var(--accent2)}
+.casecard.done{border-left-color:var(--good);opacity:.85}
+.casecard.ap{border-left-color:var(--muted);opacity:.75}
+.transcript{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.line{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--chip)}
+.line.you{background:rgba(160,82,45,.12);border-left:4px solid var(--accent)}
+.line.narr{background:transparent;font-style:italic;color:var(--muted);padding:2px 4px}
+.line.sys{background:transparent;color:var(--accent2);font-weight:600;padding:2px 4px}
+.line b{font-weight:700}
+.piece{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.person{padding:10px 12px;min-height:56px}
+.modal{position:fixed;inset:0;background:rgba(20,15,10,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-radius:20px 20px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+@media (min-width:760px){.modal{align-items:center}.modal .sheet{border-radius:20px}}
+textarea{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:10px;font-size:16px}
+input[type=text]{width:100%;min-height:var(--tap);border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:8px 12px;font-size:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{text-align:center}
+.seg button.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.web{width:100%;max-width:560px;display:block;margin:0 auto;touch-action:manipulation}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60;font-size:.95rem;box-shadow:var(--shadow)}
+.title-hero{text-align:center;padding:30px 10px 10px}
+.title-hero svg{width:120px;height:120px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.list{margin:.2em 0;padding-left:1.2em}
+.list li{margin:.25em 0}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.spark{width:100%;height:120px}
+.hint{border-left:4px solid var(--warn);padding-left:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =====================================================================
+   THE TALKING PIECE — a restorative practices school simulation
+   Single-file game. No libraries. Plain JS.
+   Sections: 1 utilities  2 data  3 world generation  4 simulation
+             5 pre-conferences  6 meetings  7 circles & training
+             8 week processing  9 UI  10 save/load
+   ===================================================================== */
+
+/* ---------- 1. UTILITIES ---------- */
+const VERSION = 1;
+let G = null;            // the game state (fully serialisable)
+let UI = {tab:'week', view:null, scene:null, modal:null};
+
+// Seeded RNG (mulberry32). State lives in G.rng so saves are deterministic.
+function rnd(){
+  let t = (G.rng = (G.rng + 0x6D2B79F5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const ri = (a,b)=> a + Math.floor(rnd()*(b-a+1));
+const pick = arr => arr[Math.floor(rnd()*arr.length)];
+const chance = p => rnd() < p;
+const clamp = (v,a=0,b=100)=> Math.max(a, Math.min(b, v));
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function wpick(items, wfn){ const ws=items.map(wfn); const tot=ws.reduce((s,w)=>s+w,0); let r=rnd()*tot; for(let i=0;i<items.length;i++){ r-=ws[i]; if(r<=0) return items[i]; } return items[items.length-1]; }
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = sel => document.querySelector(sel);
+
+/* ---------- 2. DATA ---------- */
+const FIRST = ["Aaliyah","Abdi","Adrian","Ahmed","Aiyana","Alejandro","Amara","Amir","Ana","Andre","Anika","Arjun","Asha","Ayden","Bao","Beatriz","Bilal","Brianna","Caleb","Camila","Carlos","Chloe","Dakota","Damian","Daniela","Darius","Deja","Destiny","Diego","Dmitri","Eli","Elena","Emeka","Emilio","Esme","Ezra","Fatima","Finn","Gabriel","Grace","Hana","Hassan","Hector","Ibrahim","Imani","Isaac","Isabella","Jada","Jalen","Jamal","Jasmine","Javier","Jaylen","Jin","Jordan","Joseph","Juniper","Kai","Kalani","Kayla","Keanu","Kenji","Khalil","Kiara","Lailani","Layla","Leo","Liam","Lina","Luca","Lucia","Luis","Malia","Marcus","Mariam","Mateo","Maya","Mei","Micah","Miguel","Mina","Nadia","Naomi","Nia","Noah","Nora","Omar","Oscar","Paloma","Priya","Quinn","Rafael","Rania","Reggie","Riley","Rosa","Rowan","Ruby","Sage","Sam","Samira","Santiago","Sefa","Simone","Sofia","Tala","Tariq","Tavita","Teo","Theo","Tiana","Tomas","Trinity","Tyrell","Valeria","Vanessa","Wren","Xavier","Yara","Yusuf","Zainab","Zion","Zoe"];
+const LAST = ["Abara","Acosta","Adeyemi","Ahn","Alvarez","Baker","Banerjee","Begay","Bell","Brooks","Campbell","Castillo","Chen","Cruz","Davis","Delgado","Diallo","Dominguez","Edwards","Estrada","Fa'alogo","Fernandez","Flores","Foster","Garcia","Gonzalez","Green","Gutierrez","Haddad","Hall","Harris","Hernandez","Huang","Ibrahim","Jackson","James","Jimenez","Johnson","Kahananui","Kaur","Kim","King","Lee","Lewis","Lopez","Mahmoud","Martinez","Mendoza","Mitchell","Morales","Nakamura","Nguyen","Okafor","Ortiz","Park","Patel","Perez","Phillips","Ramirez","Reyes","Rivera","Robinson","Rodriguez","Romero","Ruiz","Santos","Scott","Shah","Silva","Singh","Soto","Tanaka","Taylor","Thomas","Torres","Tran","Turner","Vargas","Vasquez","Walker","Washington","Williams","Wilson","Wright","Yazzie","Young","Zhang"];
+const SCHOOL_A = ["Cedar","Mesa","Willow","Harbor","Riverside","Lincoln","Sierra","Juniper","Oak Hollow","Lakeview","Pinecrest","Canyon","Maple","Westbrook","Sunridge","Bayside"];
+const SCHOOL_B = ["Middle School","Middle School","Middle School","Junior High","Academy"];
+const SUBJECTS = ["English","Math","Science","Social Studies","PE","Art","Music","Spanish"];
+const TITLES = ["Ms.","Mr.","Mx."];
+const PLACES = ["lockers","cafeteria","gym","bus line","stairwell","library","quad","bathroom hallway"];
+const ITEMS = ["earbuds","phone charger","calculator","hoodie","sneakers","lunch money","sketchbook","water bottle"];
+const RUMORS = ["was caught stealing at the mall","has a crush on a teacher","got held back","cheated on the science test","talks about their friends behind their backs","lied about their family"];
+
+// Hidden traits, 0–10. Each pre-conference/circle reveals hints.
+const TRAITS = {
+  shame:   {label:"Shame",            hint:"tends to hide when they feel exposed; 'why' questions make them shut down"},
+  anger:   {label:"Anger",            hint:"runs hot; needs time and space before they can talk"},
+  fear:    {label:"Fear",             hint:"watchful and anxious; safety comes first"},
+  voice:   {label:"Need to be heard", hint:"opens up when someone really listens; goes quiet when talked over"},
+  pride:   {label:"Pride",            hint:"cares a lot about how they look in front of others"},
+  home:    {label:"Home stress",      hint:"carrying something heavy from outside school"},
+  trust:   {label:"Trust in adults",  hint:"how much they believe adults will be fair"}
+};
+
+/* Case types. {R}=responsible, {H}=harmed, {P}=place, {I}=item, {U}=rumour */
+const CASES = {
+  fight:{label:"Fight", ap:0.85, sev:3, staffHarmed:false, circleOK:false,
+    sum:["{R} and {H} got into a fight by the {P}. {H} has a scraped elbow and {R} a split lip.","{R} shoved {H} into the {P} wall and it turned into a fight before staff got there."],
+    act:"put my hands on {H}",
+    impact:["My arm still hurts and everyone keeps re-playing the video.","I can't walk past the {P} without feeling sick.","My mom had to leave work to come get me. She was so upset."],
+    needs:["I need to know it's not going to happen again.","I want the video taken down.","I want them to actually say what they did, not 'sorry if.'"],
+    repair:["Stay away from the {P} at lunch for a while and keep my hands to myself.","Tell my friends to delete the video.","Say what I did to {H}, for real, and figure out how not to let it get that far."]},
+  theft:{label:"Theft", ap:0.6, sev:2, staffHarmed:false, circleOK:false,
+    sum:["{H}'s {I} went missing from their backpack. It turned up in {R}'s locker.","{R} was seen taking {H}'s {I} from the {P}."],
+    act:"took {H}'s {I}",
+    impact:["My family saved up for that. I had to tell my dad I lost it.","Now I don't trust anybody with my stuff.","I felt stupid for leaving it there."],
+    needs:["I want it back or paid for.","I want them to tell me why me.","I just want to stop feeling like I have to guard everything."],
+    repair:["Give it back and pay for what's broken, even if it takes a while.","Help in the office after school to earn the money.","Tell {H} why I did it."]},
+  groupchat:{label:"Cruel group chat", ap:0.4, sev:3, staffHarmed:false, circleOK:true,
+    sum:["{R} started a group chat that posted edited photos of {H} with mean captions. About twenty students were in it.","Screenshots surfaced of a group chat where {R} and others mocked {H}'s body and family."],
+    act:"made the chat about {H} and posted those pictures",
+    impact:["I don't want to come to school. Everyone saw.","I deleted all my accounts. I don't even know who's my friend now.","I keep checking my phone at night to see if there's more."],
+    needs:["I want the chat deleted, all of it.","I want the people in it to know it wasn't funny.","I want an adult to actually check that it's over."],
+    repair:["Delete the chat and the pictures and ask everyone in it to delete theirs.","Say in front of the people in the chat that I was wrong.","Not post anything about {H} again."]},
+  cursing:{label:"Cursing at a teacher", ap:0.7, sev:2, staffHarmed:true, circleOK:false,
+    sum:["{R} swore at {H} in front of the class and walked out.","When {H} asked {R} to put their phone away, {R} cursed at them and slammed a chair."],
+    act:"cussed out {H} in front of everybody",
+    impact:["I lay awake thinking about whether I'm reaching any of them.","The class watched me get disrespected. It changes the room.","Honestly? It hurt. I like that kid."],
+    needs:["I need to know what was really going on with them.","I need the class to see this can be repaired.","I need us to have a plan for next time they're overwhelmed."],
+    repair:["Apologize to {H}, and to the class.","Have a signal with {H} so I can step out before I blow up.","Help {H} after class this week."]},
+  vandalism:{label:"Vandalism", ap:0.7, sev:2, staffHarmed:true, circleOK:false,
+    sum:["{R} tagged the {P} wall with marker. {H}, the custodian, spent the evening scrubbing it.","{R} broke a sink in the {P} and flooded the floor. {H} was there until 8pm cleaning up."],
+    act:"messed up the {P}",
+    impact:["Nobody thinks about who cleans it up. I missed my kid's game.","It feels like this building doesn't matter to them.","My back is wrecked and I'm behind on everything else."],
+    needs:["I want them to see what it takes to fix it.","I want them to say it to my face.","I want them to care about this place a little."],
+    repair:["Work with {H} to clean and repaint.","Pay toward the repair.","Make something good for that wall, like a mural with the art club."]},
+  exclusion:{label:"Exclusion", ap:0.1, sev:1, staffHarmed:false, circleOK:true,
+    sum:["{R} has been organizing their friends to shut {H} out at lunch. {H} has been eating in the library.","{H}'s teacher noticed {R} telling others not to partner with {H} in class."],
+    act:"told everyone not to sit with {H}",
+    impact:["I eat in the library now. I tell my mom I have friends.","I don't raise my hand anymore.","I started faking sick so I could stay home."],
+    needs:["I don't need to be best friends. I just want it to stop.","I want to be able to sit somewhere without everyone looking.","I want someone to notice if it starts again."],
+    repair:["Stop telling people not to sit with {H}.","Include {H} in our group project.","Tell my friends I was wrong."]},
+  rumour:{label:"Rumour", ap:0.25, sev:2, staffHarmed:false, circleOK:true,
+    sum:["{R} spread a rumour that {H} {U}. It's all over the 7th grade.","{H} came to the office crying after hearing what {R} said: that {H} {U}."],
+    act:"told people that {H} {U}",
+    impact:["People I don't even know are looking at me weird.","My friends asked if it's true. Even them.","I can't concentrate. I just replay it."],
+    needs:["I want them to tell people it isn't true.","I want them to know how bad it got.","I want to stop being the joke."],
+    repair:["Tell the people I told that it isn't true.","Say sorry to {H}, without excuses.","Think before I say stuff about people."]},
+  defiance:{label:"'Defiance'", ap:0.45, sev:1, staffHarmed:true, circleOK:false, subjective:true,
+    sum:["{H} wrote up {R} for 'defiance and disrespect': rolling eyes and refusing to move seats.","{R} was sent out of {H}'s class for 'attitude' after asking why they were being singled out."],
+    act:"wouldn't move seats when {H} told me to",
+    impact:["I felt challenged in front of the class.","I don't know how to reach this kid and it's wearing on me.","Honestly, I was having a rough day."],
+    needs:["I need my class to run.","I need to understand what's going on with them.","I need us to start over."],
+    repair:["Talk to {H} about what was going on, calmly.","Agree on a way to tell {H} when something feels unfair.","Start fresh on Monday."]}
+};
+
+const MOTIVE = { // responsible person's "What were you thinking?" by dominant trait
+  anger:["I was so mad I couldn't think. Everything went red.","They kept pushing and pushing. I snapped."],
+  pride:["Everybody was watching. I couldn't just back down.","I didn't want to look soft in front of my friends."],
+  home:["Honestly? Stuff at home is bad right now. I just wanted something to go my way.","I hadn't slept. Things at my house have been loud."],
+  shame:["I wasn't thinking. I don't know. I'm just bad at this stuff.","...I don't know. I feel stupid even talking about it."],
+  fear:["I thought if I didn't do it first, it would happen to me.","I was scared they'd come after me, so I went first."],
+  voice:["Nobody ever listens to me, so I guess I made them notice.","I told a teacher before and nothing happened."],
+  trust:["Adults never do anything, so I handled it myself.","I didn't think anybody would care."]
+};
+const HTHOUGHT = { // harmed person's "What did you think when you realized?"
+  fear:["I thought it was going to keep happening and nobody could stop it.","I was scared to come back to school."],
+  pride:["I thought everyone would think I'm a joke.","I was embarrassed. I didn't want anyone to see me upset."],
+  voice:["I thought nobody would believe me.","I thought, here we go again, nobody's going to listen."],
+  shame:["I thought maybe I deserved it.","I thought there was something wrong with me."],
+  anger:["I wanted to get them back. Honestly.","I was furious."],
+  home:["I thought, great, one more thing.","I didn't want my family to find out. They have enough going on."],
+  trust:["I figured adults wouldn't do anything anyway.","I didn't think telling would help."]
+};
+const HARDEST = {
+  fear:"Feeling unsafe in my own school.", pride:"Everyone seeing it.", voice:"Nobody asking me how I was.",
+  shame:"Thinking it was my fault.", anger:"Not being able to do anything about it.",
+  home:"Not being able to tell anyone at home.", trust:"Feeling like no adult had my back."
+};
+
+/* Framework: Amplify RJ's "What is Restorative Justice?" tree.
+   Roots = mindset & values, Trunk = proactive practices,
+   Branches = processes, Fruit = outcomes. */
+const ROOTS = {
+  assumptions:["Humans are good, wise, and powerful","We are interconnected","We are relationship-driven","Everyone is gifted","Everyone is capable","We are holistic","We are what we practice"],
+  values:["Interconnection","Equity","Indigenous roots","Compassion","Respect","Self-determination","Multiple truths"]
+};
+// Proactive practices (the trunk). cost = hours.
+const PRACTICES = {
+  checkin:  {label:"Check-in circle",           cost:2, who:"class", desc:"A circle in one homeroom: a talking piece, a centerpiece, and a check-in round. Builds belonging and shows you who's carrying what."},
+  agree:    {label:"Communal agreements",       cost:2, who:"class", desc:"Help a homeroom co-create how they want to treat each other. Fewer referrals from that class for weeks."},
+  connect:  {label:"Communication for connection", cost:3, who:"teacher", desc:"Coach a teacher in affective statements and restorative questions. Raises buy-in and lowers that teacher's referrals."},
+  identity: {label:"Identity work",             cost:3, who:"teacher", desc:"Reflect with a teacher on socialization, power, and privilege: who gets written up for 'defiance,' and why. Improves equity."},
+  staffcare:{label:"Staff community-care circle", cost:2, who:"staff", desc:"A circle for adults. Teachers who feel cared for have more room to care. Raises buy-in across the staff."},
+  selfcare: {label:"Self-care",                 cost:1, who:"self",  desc:"Protect your own capacity. You can't hold space for others on empty. Restores energy."}
+};
+
+/* ---------- 3. WORLD GENERATION ---------- */
+const P = id => G.ppl[id];
+const isStaff = id => P(id) && P(id).kind === 'staff';
+function nm(id){ const p=P(id); if(!p) return '?'; return p.kind==='staff' ? p.title+' '+p.last : p.first; }
+function full(id){ const p=P(id); return p.kind==='staff' ? p.title+' '+p.first+' '+p.last : p.first+' '+p.last; }
+const students = () => G.sIds.map(P);
+const staff = () => G.tIds.map(P);
+const teachers = () => staff().filter(t=>t.role==='teacher');
+const byRole = r => staff().find(t=>t.role===r);
+function rkey(a,b){ return a<b ? a+'|'+b : b+'|'+a; }
+function rel(a,b){ return G.rel[rkey(a,b)] || 0; }
+function addRel(a,b,d){ if(a===b) return; const k=rkey(a,b); G.rel[k]=clamp((G.rel[k]||0)+d,-100,100); if(Math.abs(G.rel[k])<1) delete G.rel[k]; }
+function genTraits(){ const t={}; for(const k in TRAITS) t[k]=ri(1,9); return t; }
+function domTrait(p, keys){ keys=keys||['anger','pride','home','shame','fear','voice','trust']; let best=keys[0],bv=-1;
+  for(const k of keys){ const v = k==='trust' ? 10-p.traits.trust : p.traits[k]; if(v>bv){bv=v;best=k;} } return best; }
+function usedNames(){ const s=new Set(); for(const id in G.ppl) s.add(G.ppl[id].first+' '+G.ppl[id].last); return s; }
+function newName(){ const used=usedNames(), firsts=new Set(Object.values(G.ppl).map(p=>p.first));
+  for(let i=0;i<200;i++){ const f=pick(FIRST), l=pick(LAST); if(!used.has(f+' '+l) && (!firsts.has(f) || i>120)) return [f,l]; } return [pick(FIRST),pick(LAST)]; }
+const FAMREL = ["mom","dad","grandmother","grandfather","aunt","uncle","older sister","foster mom","stepdad","guardian"];
+const FAMSTANCE = ["supportive","protective","overwhelmed","skeptical","eager to help","defensive"];
+
+function makeStudent(grade){
+  const [f,l]=newName(); const id='s'+(G.nextId++);
+  const p={id,kind:'student',first:f,last:l,grade,hr:null,traits:genTraits(),known:{},belong:ri(35,65),
+    susp:0,refs:0,incidents:[],over:chance(0.25),
+    fam:{name:pick(FIRST)+' '+l,rel:pick(FAMREL),stance:pick(FAMSTANCE)}, notes:[]};
+  G.ppl[id]=p; G.sIds.push(id); return p;
+}
+function makeStaff(role, extra){
+  const [f,l]=newName(); const id='t'+(G.nextId++);
+  const p=Object.assign({id,kind:'staff',role,first:f,last:l,title:pick(TITLES),traits:genTraits(),known:{},
+    buyin:ri(20,60),trained:{},bias:ri(2,8),hr:null,subject:null},extra||{});
+  G.ppl[id]=p; G.tIds.push(id); return p;
+}
+function seedFriendships(ids){
+  // friend groups of 3-5 within a grade
+  const sh=shuffle(ids); let i=0;
+  while(i<sh.length){ const n=Math.min(ri(3,5), sh.length-i); const grp=sh.slice(i,i+n); i+=n;
+    for(let a=0;a<grp.length;a++) for(let b=a+1;b<grp.length;b++) addRel(grp[a],grp[b],ri(35,70)); }
+  // light ties for everyone else in grade
+  for(let k=0;k<ids.length*2;k++){ const a=pick(ids), b=pick(ids); if(a!==b && !G.rel[rkey(a,b)]) addRel(a,b,ri(5,20)); }
+}
+function newGame(opts){
+  const seed = (opts.seed>>>0) || ((Date.now() ^ (Math.random()*1e9))>>>0);
+  G = {v:VERSION, seed, rng:seed, diff:opts.diff||'standard', school:(opts.school||'').trim(), year:1, week:1,
+    hoursMax: opts.diff==='easy'?12:10, hours:0, energy:80, ppl:{}, sIds:[], tIds:[], rel:{}, nextId:1,
+    cases:[], agreements:[], recur:[], later:[], chron:[], log:[], hist:[], climate:45, warnings:0, over:false,
+    classAgree:{}, lastCircle:{}, practiceCount:0, processCount:0,
+    st:{susp:0,avoided:0,repeats:0,resolved:0,backfires:0,repairSum:0,repairN:0,accSum:0,accN:0,kept:0,broken:0,circles:0,trainings:0,reports:0,apCases:0,
+        overRefs:0,otherRefs:0,overSusp:0,otherSusp:0}};
+  if(!G.school) G.school = pick(SCHOOL_A)+' '+pick(SCHOOL_B);
+  // staff
+  makeStaff('principal',{buyin:ri(22,32),title:pick(TITLES)});
+  makeStaff('ap',{buyin:ri(15,28)});
+  makeStaff('counselor',{buyin:ri(60,80)});
+  makeStaff('custodian',{buyin:ri(30,55)});
+  const subs=shuffle(SUBJECTS);
+  for(let i=0;i<6;i++){ const t=makeStaff('teacher',{subject:subs[i],hr:6+Math.floor(i/2)});
+    t.buyin = [ri(10,25),ri(25,45),ri(40,60),ri(60,80),ri(25,45),ri(35,55)][i]; }
+  // students: ~13-14 per grade
+  for(const g of [6,7,8]){ const n=g===7?14:13; for(let i=0;i<n;i++) makeStudent(g); }
+  const tch=teachers();
+  for(const g of [6,7,8]){
+    const ids=G.sIds.filter(id=>P(id).grade===g); const hrs=tch.filter(t=>t.hr===g);
+    ids.forEach((id,i)=>P(id).hr=hrs[i%hrs.length].id);
+    seedFriendships(ids);
+  }
+  // rivalries
+  for(let k=0;k<7;k++){ const a=pick(G.sIds), b=pick(G.sIds); if(a!==b && P(a).grade===P(b).grade) addRel(a,b,-ri(35,60)); }
+  G.hours=G.hoursMax;
+  updateBelonging();
+  chron(`Welcome to ${G.school}`, [`You are the new restorative practices facilitator. ${principal().title} ${principal().last}, the principal, has given you one year to show that this works.`]);
+  startWeek(true);
+}
+const principal = () => byRole('principal');
+const ap = () => byRole('ap');
+const counselor = () => byRole('counselor');
+const custodian = () => byRole('custodian');
+
+function reveal(id, trait){
+  const p=P(id); if(!p || p.known[trait]) return '';
+  p.known[trait]=true; return trait;
+}
+function lvl(v){ return v>=7?'high':v>=4?'moderate':'low'; }
+function hrName(tid){ const t=P(tid); return t ? t.title+' '+t.last+"'s homeroom" : ''; }
+
+/* ---------- 4. SCORES ---------- */
+function updateBelonging(){
+  for(const s of students()){
+    let pos=0,neg=0;
+    for(const o of G.sIds){ if(o===s.id) continue; const r=rel(s.id,o); if(r>=30) pos++; else if(r<=-30) neg++; }
+    const target = clamp(25 + Math.min(pos,6)*9 - neg*10 + (G.climate-50)*0.3 - s.susp*6);
+    s.belong = Math.round(s.belong*0.7 + target*0.3);
+  }
+}
+function buyinAvg(){ let s=0,w=0; for(const t of staff()){ const k=t.role==='principal'?3:1; s+=t.buyin*k; w+=k; } return s/w; }
+function scores(){
+  const st=G.st;
+  const repair = (st.repairSum + 50*3)/(st.repairN+3);
+  const acc = (st.accSum + 45*3)/(st.accN+3) + Math.min(10, st.kept*2) - Math.min(15, st.broken*3);
+  const relS = students().reduce((a,s)=>a+s.belong,0)/G.sIds.length;
+  const climate = G.climate;
+  const justice = clamp(100*(st.avoided+4)/(st.avoided+st.susp+4) - st.repeats*2);
+  const buy = buyinAvg();
+  // equity: compare referral rate of "over-referred" students to others
+  const nO = students().filter(s=>s.over).length||1, nN=(G.sIds.length-nO)||1;
+  const rO=(st.overRefs+st.overSusp*2)/nO, rN=(st.otherRefs+st.otherSusp*2)/nN;
+  const ratio = (rO+0.4)/(rN+0.4);
+  const equity = clamp(100 - Math.max(0,ratio-1)*45);
+  const o = {repair:clamp(repair), acc:clamp(acc), rel:clamp(relS), climate:clamp(climate), justice, buyin:clamp(buy), equity};
+  o.well = Math.round(o.repair*.15 + o.acc*.12 + o.rel*.15 + o.climate*.18 + o.justice*.13 + o.buyin*.15 + o.equity*.12);
+  for(const k in o) o[k]=Math.round(o[k]);
+  return o;
+}
+const SCORE_INFO = {
+  repair:["Repairing harm","Fruit","Did harmed people feel heard and made whole?"],
+  acc:["Accountability","Fruit","Did responsible people take ownership, and did agreements hold?"],
+  rel:["Healing relationships","Fruit","Belonging across the web of student connections."],
+  climate:["Healthy community","Fruit","Trust, safety, and belonging school-wide."],
+  justice:["Suspensions avoided","Branches","Harm handled without exclusion, and few repeat incidents."],
+  buyin:["Staff buy-in","Trunk","Will the principal and teachers keep the program going?"],
+  equity:["Equity","Roots","Do the same students keep getting written up and pushed out?"],
+  well:["School well-being","Tree","All of the above, together."]
+};
+
+/* ---------- CHRONICLE ---------- */
+function chron(title, lines){ G.chron.push({y:G.year,w:G.week,title,lines:lines.slice()}); }
+function log(s){ G.log.push(s); }
+
+/* ---------- CASES ---------- */
+function fill(t, c){
+  return t.replace(/\{R\}/g, nm(c.R)).replace(/\{H\}/g, nm(c.H)).replace(/\{P\}/g,c.place).replace(/\{I\}/g,c.item).replace(/\{U\}/g,c.rumor);
+}
+function caseById(id){ return G.cases.find(c=>c.id===id); }
+function makeCase(type, R, H, ref, extra){
+  const T=CASES[type];
+  const c={id:'c'+(G.nextId++), type, R, H, ref, y:G.year, w:G.week, place:pick(PLACES), item:pick(ITEMS), rumor:pick(RUMORS),
+    hidden:{bully:false,mandated:null,unwilling:false,rUnwilling:false}, found:{}, pre:{}, status:'new', carry:0,
+    prev:null, outcome:null, proc:null, sumIdx:ri(0,T.sum.length-1)};
+  Object.assign(c, extra||{});
+  const r=P(R), h=P(H);
+  if(!isStaff(H)){
+    if(['groupchat','exclusion','rumour'].includes(type) && chance(0.2) || type==='fight' && chance(0.1)){
+      c.hidden.bully=true; h.traits.fear=Math.max(h.traits.fear,7); r.traits.pride=Math.max(r.traits.pride,6);
+      if(chance(0.5)) c.hidden.unwilling=true;
+    } else if(chance(0.17)){ c.hidden.unwilling=true; h.traits.fear=Math.max(h.traits.fear,6); }
+  }
+  if(chance(0.07)){ const who = isStaff(H)||chance(0.5) ? 'R':'H'; c.hidden.mandated=who; P(c[who]).traits.home=9; }
+  if(r.traits.trust<=3 && r.traits.pride>=6) c.hidden.rUnwilling=true;
+  // equity bookkeeping
+  if(r.over) G.st.overRefs++; else G.st.otherRefs++;
+  r.refs++;
+  G.cases.push(c); return c;
+}
+function caseText(c){ return fill(CASES[c.type].sum[c.sumIdx], c); }
+function pickPair(grade){
+  // conflicts follow existing tensions about half the time
+  if(chance(0.45)){
+    const pairs=[]; for(const k in G.rel){ if(G.rel[k]<=-25){ const [a,b]=k.split('|'); if(a[0]==='s'&&b[0]==='s') pairs.push([a,b]); } }
+    if(pairs.length){ const pr=pick(pairs); return chance(0.5)?pr:[pr[1],pr[0]]; }
+  }
+  const pool=G.sIds.filter(id=>!grade||P(id).grade===grade);
+  // more likely responsible: high anger/pride/home, low belonging
+  // biased adults notice some students' behaviour more: identity work reduces this
+  const bias=teachers().reduce((a,t)=>a+t.bias,0)/teachers().length;
+  const R=wpick(pool, id=>{const t=P(id).traits; return 1+t.anger+t.pride*0.5+t.home*0.5+(100-P(id).belong)/20 + (P(id).over? bias*1.1 : 0);});
+  const same=pool.filter(id=>id!==R && P(id).grade===P(R).grade);
+  return [R, pick(same.length?same:pool.filter(id=>id!==R))];
+}
+function generateReferrals(){
+  const tr=teachers().filter(t=>t.trained.connect).length;
+  let n = 2 + (chance(0.55)?1:0) + (G.climate<40?1:0) + (chance(0.25)?1:0) - (tr>=3?1:0) - (G.climate>70?1:0);
+  if(G.week===1) n=2;
+  n=Math.max(1,Math.min(5,n));
+  const made=[];
+  // scheduled recurrences first
+  const due=G.recur.filter(r=>r.y===G.year && r.w<=G.week);
+  G.recur=G.recur.filter(r=>!(r.y===G.year && r.w<=G.week));
+  for(const r of due){ if(!P(r.R)||!P(r.H)) continue;
+    const c=makeCase(r.type, r.R, r.H, pickRef(r.R, r.type), {prev:r.prev}); G.st.repeats++; made.push(c); n--; }
+  for(let i=0;i<n;i++){
+    let type = wpick(Object.keys(CASES), k=>({fight:3,theft:2,groupchat:2,cursing:2,vandalism:1.2,exclusion:2,rumour:2,defiance:2})[k]);
+    let R,H,ref;
+    if(type==='defiance'){
+      // biased teachers write up "over-referred" students for subjective things
+      const t=wpick(teachers(), t=>1+t.bias - (t.trained.identity?4:0));
+      const pool=G.sIds.filter(id=>P(id).grade===t.hr);
+      R=wpick(pool, id=>P(id).over? 1+t.bias : 1.5);
+      if(t.bias<3 && chance(0.6)) { type='cursing'; }
+      H=t.id; ref=t.id;
+    } else if(type==='cursing'){
+      R=wpick(G.sIds, id=>1+P(id).traits.anger+P(id).traits.home*.5); const hr=P(P(R).hr);
+      H = chance(0.6)? hr.id : pick(teachers()).id; ref=H;
+    } else if(type==='vandalism'){
+      [R]=pickPair(); H=custodian().id; ref=custodian().id;
+    } else {
+      [R,H]=pickPair(); ref=pickRef(R,type);
+    }
+    // communal agreements in a homeroom dampen referrals from it
+    const ag=G.classAgree[P(R).hr]; if(ag && ag.until>=G.week && ag.y===G.year && chance(0.5)) continue;
+    made.push(makeCase(type,R,H,ref));
+  }
+  return made;
+}
+function pickRef(R,type){
+  if(type==='vandalism') return custodian().id;
+  const hr=P(P(R).hr); return chance(0.6)? hr.id : wpick(staff().filter(t=>t.role!=='custodian'), t=>t.role==='teacher'?1+(100-t.buyin)/30:1).id;
+}
+
+/* ---------- WEEK FLOW ---------- */
+function startWeek(first){
+  G.hours=G.hoursMax; G.log=[]; G.weekEvent=null;
+  // energy regen
+  G.energy=clamp(G.energy+15);
+  if(G.energy<25){ G.hours-=1; G.weekEvent=(G.weekEvent||'')+'You are running on empty: you lose an hour this week to exhaustion. ';}
+  randomEvent(first);
+  const made=generateReferrals();
+  G.newThisWeek=made.map(c=>c.id);
+}
+function randomEvent(first){
+  if(first) return;
+  const w=G.week;
+  if(w===12||w===25){ G.hours-=2; G.weekEvent=(G.weekEvent||'')+'Testing week: schedules are tight. You have 2 fewer hours.'; return; }
+  if(w===16){ G.hours-=3; G.weekEvent=(G.weekEvent||'')+'Short week before winter break. You have 3 fewer hours.'; return; }
+  if(!chance(0.35)) return;
+  const sc=scores();
+  const ev=[
+    ()=>{const t=wpick(teachers(),t=>100-t.buyin); t.buyin=clamp(t.buyin-5); return `At the staff meeting, ${nm(t.id)} said, "Kids are getting away with everything now." A few teachers nodded.`;},
+    ()=>{ if(sc.repair<55) return null; const t=pick(teachers()); t.buyin=clamp(t.buyin+5); return `${nm(t.id)} stopped by: "That kid you met with has been different in my class. What did you do?"`;},
+    ()=>{ const s=pick(students()); s.fam.stance='grateful'; principal().buyin=clamp(principal().buyin+3); return `${s.fam.name}, ${nm(s.id)}'s ${s.fam.rel}, emailed the principal to say they appreciate how the school is handling conflict.`;},
+    ()=>{ principal().buyin=clamp(principal().buyin-4); return `A parent complained to the principal: "Where are the consequences?" ${nm(principal().id)} forwarded it to you with no comment.`;},
+    ()=>{ G.hours+=1; return `A sub covered your lunch duty. You have one extra hour this week.`;},
+    ()=>{ G.climate=clamp(G.climate-2); return `A fight at a nearby school is all over social media. Students are on edge.`;},
+    ()=>{ const t=pick(teachers()); if(!t.trained.connect) return null; G.climate=clamp(G.climate+2); return `You overheard ${nm(t.id)} using an affective statement in the hallway: "I feel frustrated when..." It worked.`;},
+  ];
+  for(let i=0;i<5;i++){ const r=pick(ev)(); if(r){ G.weekEvent=(G.weekEvent||'')+r; break; } }
+}
+function spend(h){ G.hours = Math.round((G.hours-h)*2)/2; }
+function canSpend(h){ return G.hours >= h - 1e-9; }
+
+function suspendOrNot(c){
+  const T=CASES[c.type];
+  const apB=ap().buyin;
+  const p = Math.min(0.95, T.ap * (1 - apB/160) * (P(c.R).over ? 1.25 : 1));
+  const r=P(c.R);
+  G.st.apCases++;
+  if(chance(p)){
+    G.st.susp++; r.susp++; if(r.over) G.st.overSusp++; else G.st.otherSusp++;
+    r.belong=clamp(r.belong-12); addRel(c.R,c.H,-8); G.climate=clamp(G.climate-1.2);
+    r.traits.trust=Math.max(0,r.traits.trust-1);
+    G.st.repairSum+=22; G.st.repairN++; G.st.accSum+=20; G.st.accN++;
+    if(chance(0.45)) G.recur.push({y:G.year,w:G.week+ri(2,6),type:c.type==='defiance'?'cursing':c.type,R:c.R,H:c.H,prev:c.id});
+    c.outcome={apResult:'suspended'};
+    return `${nm(c.R)} was suspended for ${ri(1,3)} days (${T.label.toLowerCase()}). ${isStaff(c.H)?nm(c.H):nm(c.H)} was not asked what they needed.`;
+  } else {
+    G.st.repairSum+=32; G.st.repairN++; G.st.accSum+=30; G.st.accN++;
+    if(chance(0.3)) G.recur.push({y:G.year,w:G.week+ri(2,6),type:c.type==='defiance'?'cursing':c.type,R:c.R,H:c.H,prev:c.id});
+    c.outcome={apResult:'detention'};
+    return `${nm(c.R)} got detention from ${nm(ap().id)} (${T.label.toLowerCase()}). The harm itself was not addressed.`;
+  }
+}
+
+function endWeek(){
+  const lines=[]; if(G.weekEvent) lines.push(G.weekEvent);
+  lines.push(...G.log);
+  // cases not taken -> AP. Cases with progress carry over one week.
+  for(const c of G.cases){
+    if(c.status==='new' || (c.status==='prog' && c.carry>=1)){
+      c.status='ap'; lines.push('Sent to the AP: '+suspendOrNot(c));
+    } else if(c.status==='prog'){ c.carry++; lines.push(`${CASES[c.type].label} (${nm(c.R)} & ${nm(c.H)}) is still open. It goes to the AP next week if it isn't resolved.`); }
+  }
+  // agreements
+  for(const a of G.agreements){
+    if(a.status!=='active') continue;
+    if(a.checks.length && a.checks[0].y===G.year && a.checks[0].w<=G.week){
+      const ck=a.checks.shift();
+      const R=P(a.R);
+      let hold = a.strength + (a.fu>0?0.12:-0.12) - R.traits.anger*0.012 - R.traits.home*0.01 + (G.climate-50)/400;
+      a.fu=0;
+      if(chance(clamp(hold,0.05,0.97))){
+        if(!a.checks.length){ a.status='kept'; G.st.kept++; addRel(a.R,a.H,10); R.belong=clamp(R.belong+6); G.climate=clamp(G.climate+0.8);
+          lines.push(`The agreement between ${nm(a.R)} and ${nm(a.H)} held. They pass each other in the hall now without bracing.`);
+          const t=P(a.ref); if(t&&t.kind==='staff') t.buyin=clamp(t.buyin+3);
+        } else lines.push(`Check-in: ${nm(a.R)} is keeping the agreement with ${nm(a.H)} so far.`);
+      } else {
+        a.status='broken'; G.st.broken++; addRel(a.R,a.H,-15); G.climate=clamp(G.climate-0.6);
+        lines.push(`The agreement between ${nm(a.R)} and ${nm(a.H)} broke down. ${a.fuTotal?'':'No one had checked in on it.'}`);
+        if(chance(0.6)) G.recur.push({y:G.year,w:G.week+ri(1,4),type:a.type==='defiance'?'cursing':a.type,R:a.R,H:a.H,prev:a.caseId});
+        principal().buyin=clamp(principal().buyin-2);
+      }
+    }
+  }
+  // delayed consequences (missed or hidden disclosures)
+  for(const l of G.later.filter(l=>l.y===G.year && l.w<=G.week)){
+    if(!P(l.id)) continue;
+    if(l.kind==='secret'){ principal().buyin=clamp(principal().buyin-12); counselor().buyin=clamp(counselor().buyin-8); G.climate=clamp(G.climate-3);
+      lines.push(`It came out that ${nm(l.id)} had told you they were unsafe at home, and you promised to keep it secret. The counselor made the report. ${nm(principal().id)} is furious: "That is not optional."`); }
+    else { principal().buyin=clamp(principal().buyin-5); G.climate=clamp(G.climate-2);
+      lines.push(`The counselor learned that ${nm(l.id)} has been unsafe at home for months, and a report was finally made. "Did anyone notice anything?" ${nm(principal().id)} asked. You think back to your meeting.`); }
+  }
+  G.later=G.later.filter(l=>!(l.y===G.year && l.w<=G.week));
+  // circles fade; trained teachers run their own
+  for(const t of teachers()){ if(t.trained.checkin_self){ G.climate=clamp(G.climate+0.25); } }
+  G.climate = clamp(G.climate + (50-G.climate)*0.03);   // gentle drift toward the middle
+  // natural flare-ups between rivals
+  for(const k in G.rel){ if(G.rel[k]<=-50 && chance(0.04)){ const [a,b]=k.split('|'); if(a[0]==='s'&&b[0]==='s') G.recur.push({y:G.year,w:G.week+1,type:pick(['fight','rumour','groupchat']),R:a,H:b,prev:null}); } }
+  // buy-in drifts toward visible results
+  const sc=scores();
+  for(const t of staff()){ if(t.role==='counselor') continue; t.buyin=clamp(t.buyin + (sc.repair-50)/60 + (sc.climate-50)/80); }
+  updateBelonging();
+  const after=scores();
+  G.hist.push({y:G.year,w:G.week,...after});
+  // principal check-ins
+  if(G.week%9===0 && G.week<36){
+    const pb=principal().buyin;
+    if(pb<25 || after.buyin<28){
+      G.warnings++;
+      if(G.warnings>=2){ G.over='shutdown'; lines.push(`${nm(principal().id)} called you in: "I gave this a fair shot. Starting Monday, discipline goes back through the AP's office." The restorative program has been shut down.`); }
+      else lines.push(`Quarter review: ${nm(principal().id)} is worried. "I'm hearing from teachers that this isn't working. I need to see change by next quarter, or we go back to what we had." (Warning)`);
+    } else if(pb>=55) lines.push(`Quarter review: ${nm(principal().id)} said, "I'll be honest, I didn't expect this. Keep going."`);
+    else lines.push(`Quarter review: ${nm(principal().id)} is still watching. "Show me data."`);
+  }
+  lines.push(`Well-being ${after.well} · Repair ${after.repair} · Relationships ${after.rel} · Community ${after.climate} · Buy-in ${after.buyin} · Equity ${after.equity}`);
+  chron(`Year ${G.year}, Week ${G.week}`, lines);
+  const summary={lines, after};
+  // clear finished cases from the active list (keep history in G.cases with status)
+  if(!G.over){
+    if(G.week>=36){ G.over='yearend'; }
+    else { G.week++; startWeek(false); }
+  }
+  return summary;
+}
+
+function newYear(){
+  // 8th graders graduate, others move up, new 6th graders arrive.
+  const grads=G.sIds.filter(id=>P(id).grade===8);
+  for(const id of grads){ delete G.ppl[id]; }
+  G.sIds=G.sIds.filter(id=>!grads.includes(id));
+  for(const k of Object.keys(G.rel)){ const [a,b]=k.split('|'); if(!G.ppl[a]||!G.ppl[b]) delete G.rel[k]; }
+  for(const id of G.sIds){ P(id).grade++; P(id).susp=0; }
+  const newbies=[]; for(let i=0;i<13;i++) newbies.push(makeStudent(6).id);
+  const tch=teachers();
+  for(const g of [6,7,8]){ const ids=G.sIds.filter(id=>P(id).grade===g); const hrs=tch.filter(t=>t.hr===g); ids.forEach((id,i)=>P(id).hr=hrs[i%hrs.length].id); }
+  seedFriendships(newbies);
+  G.year++; G.week=1; G.over=false; G.warnings=0;
+  G.cases=[]; G.recur=[]; G.later=[]; G.agreements=G.agreements.filter(a=>a.status==='active'&&G.ppl[a.R]&&G.ppl[a.H]);
+  for(const a of G.agreements) a.checks=a.checks.map(()=>({y:G.year,w:ri(2,4)}));
+  G.st={susp:0,avoided:0,repeats:0,resolved:0,backfires:0,repairSum:0,repairN:0,accSum:0,accN:0,kept:0,broken:0,circles:0,trainings:0,reports:0,apCases:0,overRefs:0,otherRefs:0,overSusp:0,otherSusp:0};
+  G.climate=Math.round(G.climate*0.8+45*0.2);
+  for(const t of staff()) t.buyin=clamp(t.buyin*0.9+5);
+  chron(`Year ${G.year} begins`, [`${grads.length} eighth graders moved on to high school. ${newbies.length} new sixth graders arrived. The students and staff who stayed remember last year.`]);
+  startWeek(true);
+}
+
+/* ---------- 5. SCENES (pre-conferences, meetings, circles, training) ---------- */
+// A scene is transient UI state: {title, sub, lines:[], parts:[], choices:()=>[], ...}
+function say(S, who, text, cls){ S.lines.push({who, text, cls: cls || (who===null?'narr':(who==='you'?'you':''))}); }
+function sys(S, text){ S.lines.push({who:null,text,cls:'sys'}); }
+function good(S, t, why){ S.goods.push({t,why}); }
+function bad(S, t, why){ S.bads.push({t,why}); }
+function costEnergy(n){ G.energy=clamp(G.energy-n); }
+function tagFor(k){ return k ? `<span class="tag">${k}</span>` : ''; }
+const PRINCIPLES = {
+  voluntary:"Participation is voluntary, especially for the harmed person. Pressure turns a restorative process into another harm.",
+  pre:"Pre-conferences come first: hear each story separately, check willingness, and look for safety or power problems before bringing people together.",
+  with:"Do things WITH people, not TO them or FOR them (the IIRP social discipline window). Lectures and threats are 'to'.",
+  shame:"'Why' questions put people on trial. People carrying shame shut down. 'What happened?' and 'What were you thinking?' open the door instead.",
+  forgive:"Forgiveness is a gift the harmed person may or may not give. Asking for it pressures them and centers the person who caused harm.",
+  apology:"An apology only repairs harm when it's freely offered and comes after understanding. A forced apology often makes the harmed person feel worse.",
+  power:"Restorative meetings need rough equality. With ongoing bullying or a big power imbalance, a face-to-face meeting can re-victimize. Protect first, then work separately.",
+  mandated:"Any sign of abuse or danger at home means a mandated report. You can't promise secrecy. Safety comes before any process.",
+  silence:"Silence is a tool. Pausing gives people time to find their words, and it tells them you aren't rushing them.",
+  reflect:"Reflecting back what you heard helps people feel heard. Being heard is often the biggest need.",
+  truths:"Multiple truths: two people can live through the same moment differently, and both stories can be true for them.",
+  strengths:"Humans are good, wise, and powerful. Asking what someone can bring treats them as capable of repair, not only as a problem.",
+  frame:"A clear opening (purpose, guidelines, the talking piece) helps everyone feel safe enough to speak honestly.",
+  close:"A closing round lets everyone leave together, marking that the meeting mattered.",
+  selfdet:"Self-determination: people, including students, get to choose how and when they share.",
+  care:"Self and community care: facilitators can't hold space for others on empty."
+};
+
+function sceneMood(p){
+  if(p.calm<25) return P(p.id)&&P(p.id).traits.anger>=6 ? 'about to blow' : 'shutting down';
+  if(p.calm<45) return p.open>=50 ? 'tense but talking' : 'arms crossed';
+  if(p.open>=65) return 'leaning in'; if(p.open>=45) return 'listening'; return 'guarded';
+}
+
+/* ===== PRE-CONFERENCE ===== */
+function startPre(caseId, who){
+  const c=caseById(caseId); const id=c[who]; const p=P(id); const other=who==='R'?c.H:c.R;
+  spend(1); costEnergy(4);
+  c.status = c.status==='new' ? 'prog' : c.status;
+  const S={kind:'pre', title:`Pre-conference with ${full(id)}`, sub:`${CASES[c.type].label} · ${who==='R'?'responsible':'harmed'}`, c, who, id, other,
+    lines:[], goods:[], bads:[], q:0, asked:{}, step:0, disclosed:false, willing:null, parts:[{id,calm:60,open:40}], revealed:[]};
+  say(S,null, `${nm(id)} ${isStaff(id)?'meets you in their classroom after school.':'sits down across from you in your office. '+pick(['They keep their backpack on.','They look at the door.','They pick at a thread on their sleeve.','They seem curious, a little wary.'])}`);
+  S.choices=()=>preChoices(S);
+  UI.scene=S; render();
+}
+function preRevealTrait(S, trait){ if(reveal(S.id, trait)) S.revealed.push(trait); }
+function preChoices(S){
+  const c=S.c, p=P(S.id), other=nm(S.other), ch=[];
+  if(S.disclosed && !S.disclosureHandled){
+    ch.push({label:`Gently: "Thank you for telling me. I can't keep this secret, because my job is to make sure you're safe. I'm going to talk with ${nm(counselor().id)} and make a report today, and I'll be with you through it."`, act:()=>{
+      S.disclosureHandled='report'; c.found.mandated=true; c.reported=true; G.st.reports++;
+      say(S,'you','Thank you for trusting me with that. I can\'t promise to keep it secret, because keeping you safe matters most. I\'ll be with you.');
+      say(S,S.id, isStaff(S.id)?'Okay.':'...Okay. Will I get in trouble?'); say(S,'you','No. You did the right thing by telling me.');
+      good(S,'You made the mandated report and stayed with them.', PRINCIPLES.mandated);
+      counselor().buyin=clamp(counselor().buyin+6); principal().buyin=clamp(principal().buyin+3);
+      sys(S,'The restorative process pauses. The case is now referred for safety support.');
+      S.end=true; }});
+    ch.push({label:`Promise: "This stays between us. I won't tell anyone."`, act:()=>{
+      S.disclosureHandled='secret'; c.found.mandated=true; c.secret=true;
+      say(S,'you','I promise this stays between us.'); say(S,S.id,'...Okay.');
+      bad(S,'You promised secrecy about possible abuse. That breaks your duty as a mandated reporter and leaves the student unsafe.', PRINCIPLES.mandated);
+      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'secret',id:S.id});
+      S.step=3; }});
+    ch.push({label:`Steer back: "Let's focus on what happened with ${other}."`, act:()=>{
+      S.disclosureHandled='ignore'; c.found.mandated=true;
+      say(S,'you',`Let's focus on what happened with ${other}.`); say(S,null,`${nm(S.id)} nods and stops talking. The moment is gone.`);
+      bad(S,'They disclosed possible abuse and you moved on. That is a mandated report you didn\'t make.', PRINCIPLES.mandated);
+      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'missed',id:S.id});
+      S.step=3; }});
+    return ch;
+  }
+  if(S.end) return [{label:'Finish', cls:'primary', act:()=>finishPre(S)}];
+  if(S.step===0){
+    ch.push({label:`Explain who you are and why you're meeting. Make clear that taking part is their choice. Then listen.`, tag:'With', act:()=>{
+      S.q+=2; say(S,'you','I\'m not here to decide punishments. I want to hear your side, and then you get to decide whether you want to do anything more. Nothing happens without you agreeing to it.');
+      say(S,S.id, p.traits.trust>=5? 'Okay. That\'s... different.' : 'Adults always say that.');
+      good(S,'You explained the process and that it\'s voluntary.', PRINCIPLES.voluntary); S.step=1; }});
+    ch.push({label:`Start with something human: ask how their week has been.`, tag:'Connection', act:()=>{
+      S.q+=1; say(S,'you','Before anything else, how\'s your week been?');
+      const d=domTrait(p,['home','fear','voice','pride']); preRevealTrait(S,d);
+      say(S,S.id, {home:'Long. Stuff at home is kind of a lot.',fear:'I don\'t know. I\'ve been kind of on edge.',voice:'Honestly? You\'re the first person who asked.',pride:'Fine. I\'m fine.'}[d]);
+      S.step=1; }});
+    ch.push({label:`Get to the point: "You'll be meeting with ${other} on Thursday to sort this out."`, act:()=>{
+      S.q-=2; say(S,'you',`You and ${other} are going to sit down Thursday and sort this out.`);
+      say(S,S.id, S.who==='H'?'Do I have to? I don\'t want to be in a room with them.':'Whatever.');
+      bad(S,'You told them they would be meeting instead of asking. That removed their choice.', PRINCIPLES.voluntary);
+      if(S.who==='H') S.pressured=true; S.step=1; }});
+    return ch;
+  }
+  if(S.step<3){
+    const isH=S.who==='H';
+    if(!S.asked.story) ch.push({label:`Ask for their side: "What happened, from where you sit?"`, act:()=>preStory(S)});
+    if(!S.asked.before && !isStaff(S.id)) ch.push({label:`Ask whether anything like this has happened before.`, act:()=>preBefore(S)});
+    if(!S.asked.home && !isStaff(S.id)) ch.push({label:`Ask how things are going outside of school.`, act:()=>preHome(S)});
+    if(isH && !S.asked.safe) ch.push({label:`Ask what they would need to feel safe.`, act:()=>preSafe(S)});
+    if(!isH && !S.asked.affected) ch.push({label:`Ask who they think was affected.`, act:()=>preAffected(S)});
+    if(!S.asked.willing) ch.push({label:`Explain the options (a conversation, a conference, a circle) and ask whether they'd want to meet ${other}. Make clear it's OK to say no.`, tag:'Choice', act:()=>preWilling(S)});
+    if(isH && !S.asked.push && !S.asked.willing) ch.push({label:`Encourage them: "It would really help ${other} if you agreed to meet."`, act:()=>{
+      S.asked.push=true; S.pressured=true; S.step++;
+      say(S,'you',`It would really help ${other} if you agreed to meet.`); say(S,S.id,'...I guess. If I have to.');
+      bad(S,'You asked the harmed person to meet for the responsible person\'s sake. That is pressure.', PRINCIPLES.voluntary); }});
+    if(S.step>=1 && Object.keys(S.asked).length>=1) ch.push({label:`Thank them and explain what happens next.`, cls:'secondary', act:()=>{ S.step=3; }});
+    return ch;
+  }
+  // step 3: wrap up
+  ch.push({label:'Thank them and explain what happens next.', cls:'primary', act:()=>{
+    say(S,'you','Thank you for talking with me. I\'ll check back with you before anything else happens.');
+    if(S.q>=2) say(S,null,`${nm(S.id)} looks a little lighter on the way out.`);
+    S.end=true; }});
+  return ch;
+}
+function preStory(S){
+  const c=S.c, p=P(S.id); S.asked.story=true; S.step++;
+  say(S,'you','What happened, from where you sit?');
+  const d = S.who==='R' ? domTrait(p) : domTrait(p,['fear','pride','voice','shame','anger','trust']);
+  preRevealTrait(S,d);
+  if(S.who==='R'){
+    const open = p.traits.trust*4 + S.q*8 + 20 - p.traits.pride*2;
+    if(open>=30){ say(S,S.id, `I ${fill(CASES[c.type].act,c)}. ` + pick(MOTIVE[d])); S.rOwn=true; }
+    else say(S,S.id, pick(['It wasn\'t even like that. Everybody\'s making it bigger than it was.','Ask them what they did first.','I don\'t know. Stuff happened.']));
+    if(c.hidden.bully && chance(0.5)){ say(S,S.id,'It\'s just jokes. Everybody does it to them.'); c.found.bullyHint=true; addNote(c,`${nm(S.id)} called it "just jokes. Everybody does it." That could be a pattern.`); }
+  } else {
+    say(S,S.id, fill(pick(CASES[c.type].impact),c) + ' ' + pick(HTHOUGHT[d]));
+  }
+  addNote(c, `${nm(S.id)}: ${TRAITS[d].hint}.`);
+}
+function preBefore(S){
+  const c=S.c; S.asked.before=true; S.step++;
+  say(S,'you','Has anything like this happened before?');
+  if(c.hidden.bully && S.who==='H'){
+    say(S,S.id,`...It's been every day since the start of the year. ${nm(c.R)} and their friends. If I tell, it gets worse.`);
+    c.found.bully=true; addNote(c,`⚠ Ongoing bullying: ${nm(c.H)} describes daily targeting by ${nm(c.R)} and a group. There's a real power imbalance.`);
+    good(S,'You uncovered a pattern of ongoing bullying.', PRINCIPLES.power);
+  } else if(c.hidden.bully && S.who==='R'){
+    say(S,S.id,'I mean, we mess with them sometimes. It\'s not a big deal.'); c.found.bullyHint=true;
+    addNote(c,`${nm(c.R)} admits to "messing with" ${nm(c.H)} repeatedly.`);
+  } else if(c.prev){
+    const pc=caseById(c.prev); say(S,S.id,`Yeah. ${pc?'Back in week '+pc.w+'. ':''}It never really got fixed.`);
+    addNote(c,'This conflict has happened before.');
+  } else say(S,S.id, pick(['No. This was the first time.','Not really. We used to be cool, actually.','No, we don\'t really know each other.']));
+}
+function preHome(S){
+  const c=S.c, p=P(S.id); S.asked.home=true; S.step++;
+  say(S,'you','How are things going outside of school?');
+  preRevealTrait(S,'home');
+  if(c.hidden.mandated===S.who && (S.q>=1 || p.traits.trust>=4)){
+    say(S,null,`${nm(S.id)} goes quiet for a long moment.`);
+    say(S,S.id,'Can I tell you something if you promise not to tell? It gets... scary at home when an adult there has been drinking. I stay at school late so I don\'t have to go back.');
+    say(S,null,'They pull their sleeve down over a bruise.');
+    S.disclosed=true; return;
+  }
+  if(c.hidden.mandated===S.who){ say(S,S.id,'Fine.'); say(S,null,'They answered a little too fast.'); if(G.diff==='easy') addNote(c,'Hint: something may be wrong at home. More trust might help them share.'); return; }
+  if(p.traits.home>=7){ say(S,S.id, pick(['My parents are fighting a lot. And we might have to move.','My mom works nights now, so I watch my little brothers.','My grandpa\'s sick. Everyone\'s stressed.'])); addNote(c,`${nm(S.id)} is carrying a lot at home.`); }
+  else say(S,S.id, pick(['Pretty normal.','Good, actually. My cousin\'s staying with us.','Fine. Boring.']));
+}
+function preSafe(S){
+  const c=S.c; S.asked.safe=true; S.step++; preRevealTrait(S,'fear');
+  say(S,'you','What would you need to feel safe?');
+  if(c.hidden.bully){ say(S,S.id,`I need them to not know I talked to you. Please. If they find out, it'll be worse.`); c.found.bullyHint=true; addNote(c,`${nm(c.H)} is afraid of retaliation if ${nm(c.R)} learns they spoke up.`); }
+  else if(P(S.id).traits.fear>=6) say(S,S.id,'I don\'t want to be alone with them. If there\'s a meeting, can someone I trust be there?');
+  else say(S,S.id,'I\'m okay. I just want it dealt with.');
+}
+function preAffected(S){
+  const c=S.c, p=P(S.id); S.asked.affected=true; S.step++;
+  say(S,'you','Who do you think has been affected by this?');
+  if(p.traits.shame>=6){ preRevealTrait(S,'shame'); say(S,S.id,`${nm(c.H)}. And me, I guess. I feel like everyone thinks I'm the bad kid now.`); S.q+=1; }
+  else if(p.traits.pride>=7){ preRevealTrait(S,'pride'); say(S,S.id,`${nm(c.H)}, maybe. But they were fine. They're being dramatic.`); }
+  else { say(S,S.id,`${nm(c.H)}. And probably their family. And mine, when they find out.`); S.q+=1; }
+}
+function preWilling(S){
+  const c=S.c, p=P(S.id); S.asked.willing=true; S.step++;
+  say(S,'you',`We could talk just the two of us, or sit down with ${nm(S.other)} with me there to guide it, or there are other ways. It's completely okay to say no.`);
+  if(S.who==='H'){
+    if(c.hidden.unwilling && !(S.q>=3 && !c.hidden.bully && chance(0.4))){
+      say(S,S.id,`I don't want to be in a room with them. I just want it to stop.`); S.willing=false; c.found.unwilling=true;
+      addNote(c,`${nm(c.H)} does not want to meet face to face. Honor that.`);
+      good(S,'You asked rather than assumed, and heard a "no."', PRINCIPLES.voluntary);
+    } else { say(S,S.id, isStaff(S.id)?'Yes. I\'d like to talk with them.':'...Yeah. Okay. If you\'re there.'); S.willing=true; c.found.hWilling=true; }
+  } else {
+    if(c.hidden.rUnwilling && S.q<2){ say(S,S.id,'I\'m not sitting down with them. Just give me the suspension.'); S.willing=false; c.found.rUnwilling=true; addNote(c,`${nm(c.R)} refuses to meet for now. More trust might change that.`); }
+    else { say(S,S.id,'...Fine. Yeah. I\'ll do it.'); S.willing=true; c.found.rWilling=true; if(c.hidden.rUnwilling) c.hidden.rUnwilling=false; }
+  }
+}
+function addNote(c, t){ c.notes=c.notes||[]; if(!c.notes.includes(t)) c.notes.push(t); }
+function finishPre(S){
+  const c=S.c;
+  c.pre[S.who]={q:S.q, willing:S.willing, pressured:!!S.pressured};
+  if(S.disclosureHandled==='report'){ c.status='referred'; c.outcome={referred:'report'}; G.st.resolved++; G.st.avoided++;
+    G.st.repairSum+=70; G.st.repairN++;
+    log(`You made a mandated report after ${nm(S.id)} disclosed that they're unsafe at home. The counselor is following up.`);
+    chron(`Year ${G.year}, Week ${G.week}: report`, [`${nm(S.id)} disclosed possible abuse during a pre-conference. You reported it the same day.`]);
+  } else log(`Pre-conference with ${nm(S.id)} (${CASES[c.type].label.toLowerCase()}).`);
+  if(S.revealed.length) S.goods.push({t:`You learned more about ${nm(S.id)}: `+S.revealed.map(t=>TRAITS[t].label.toLowerCase()).join(', ')+'.', why:''});
+  showDebrief(S, S.title);
+}
+
+/* ===== MEETINGS ===== */
+const PROCS = {
+  conv:{label:"Restorative conversation", cost:1, energy:6, desc:"One-on-one with the responsible person, using the restorative questions. Good for lower-level harm, or when the harmed person doesn't want to meet."},
+  conf:{label:"Restorative conference", cost:2, energy:10, desc:"A small, guided meeting between the harmed and responsible people."},
+  formal:{label:"Formal conference with families", cost:4, energy:16, desc:"A prepared conference with both students and their families or supporters. Deep repair, high stakes."},
+  circle:{label:"Peacemaking circle", cost:3, energy:12, desc:"A circle with the class. For harm that rippled through a group, like a chat or a rumour."},
+  teacher:{label:"Conversation with the teacher", cost:1, energy:5, desc:"Meet with the teacher who wrote the referral. Subjective referrals often say as much about the adult's day as the student's."},
+  refer:{label:"Refer out", cost:0.5, energy:2, desc:"Send to the counselor, administration, or child protective services. Right when restorative work isn't safe or isn't enough."}
+};
+function mkPart(id, role, c){
+  const p=P(id);
+  if(role==='fam'){ return {id:'fam:'+id, of:id, role, label:`${p.fam.name} (${nm(id)}'s ${p.fam.rel})`, calm:55, open:p.fam.stance==='defensive'||p.fam.stance==='skeptical'?35:55}; }
+  if(role==='peer'){ return {id, role, label:nm(id), calm:65, open:50}; }
+  const t=p.traits; const pre=c.pre[role]||null;
+  let calm=62 - t.anger*2.5 - t.fear*1.5 + (pre?12+pre.q*3:-10);
+  let open=26 + t.trust*3.5 + t.voice*1.5 - t.shame*2 - t.pride*1.2 + (pre?pre.q*6:0);
+  if(G.energy<30){ calm-=8; }
+  return {id, role, label:nm(id), calm:clamp(calm,10,90), open:clamp(open,5,90)};
+}
+function startMeeting(caseId, proc){
+  const c=caseById(caseId); const pr=PROCS[proc];
+  spend(pr.cost); costEnergy(pr.energy);
+  const S={kind:'meet', proc, c, title:`${pr.label}`, sub:`${CASES[c.type].label}: ${nm(c.R)} & ${nm(c.H)}`, lines:[], goods:[], bads:[],
+    parts:[], phase:'open', asked:{}, acc:0, heard:0, last:null, crisis:null, used:{}, agreement:null, holder:null, unsafe:false};
+  S.parts.push(mkPart(c.R,'R',c));
+  if(proc!=='conv' && proc!=='teacher') S.parts.push(mkPart(c.H,'H',c));
+  if(proc==='formal'){ S.parts.push(mkPart(c.R,'fam',c)); if(!isStaff(c.H)) S.parts.push(mkPart(c.H,'fam',c)); }
+  if(proc==='circle'){
+    const pool=G.sIds.filter(id=>id!==c.R&&id!==c.H&&P(id).hr===P(c.R).hr); shuffle(pool).slice(0,4).forEach(id=>S.parts.push(mkPart(id,'peer',c)));
+  }
+  const both = S.parts.some(p=>p.role==='H');
+  // what goes wrong before anyone speaks
+  if(!c.pre.R){ bad(S,`You skipped the pre-conference with ${nm(c.R)}.`, PRINCIPLES.pre); }
+  if(both && !c.pre.H){ bad(S,`You skipped the pre-conference with ${nm(c.H)}.`, PRINCIPLES.pre); }
+  if(both && c.hidden.bully){ S.unsafe=true; const h=part(S,'H'); h.calm-=20; h.open-=25; }
+  if(both && c.hidden.unwilling){ const h=part(S,'H'); h.calm-=18; h.open-=20;
+    bad(S, c.found.unwilling? `${nm(c.H)} told you they didn't want to meet, and you brought them anyway.` : `${nm(c.H)} didn't really want to be here. You never asked.`, PRINCIPLES.voluntary); }
+  if(both && c.pre.H && c.pre.H.pressured && !c.hidden.unwilling){ part(S,'H').calm-=8; }
+  if(c.hidden.rUnwilling){ const r=part(S,'R'); r.calm-=12; r.open-=15; }
+  if(c.hidden.mandated && !c.found.mandated){ S.missedMandate=c.hidden.mandated; }
+  // opening narration
+  const setting = {conv:'your office',conf:'a quiet room off the library',formal:'the conference room, chairs in a circle',circle:`${hrName(P(c.R).hr)}, desks pushed back, chairs in a circle`,teacher:'an empty classroom'}[proc];
+  say(S,null,`You meet in ${setting}. ` + S.parts.map(p=>`${p.label}: ${sceneMood(p)}.`).join(' '));
+  if(S.unsafe) say(S,null,`${nm(c.H)} won't look up. ${nm(c.R)} leans back easily, glancing at ${nm(c.H)} with a small smile. Something about the room feels off.`);
+  if(G.energy<30) say(S,null,'You\'re exhausted. It\'s harder to stay present.');
+  S.choices=()=>meetChoices(S);
+  UI.scene=S; render();
+}
+const part = (S, role) => S.parts.find(p=>p.role===role);
+function quality(p){ return p.open*0.6 + p.calm*0.4 + ri(-10,10); }
+function bump(p, dc, dopen){ if(!p) return; p.calm=clamp(p.calm+dc,0,100); p.open=clamp(p.open+dopen,0,100); }
+
+const QR = {r1:'What happened?', r2:'What were you thinking about at the time?', r5:'What have you thought about since?', r3:'Who has been affected by what you did? In what way?', r4:'What do you think you need to do to make things right?'};
+const QH = {h1:'What did you think when you realized what had happened?', h2:'What impact has this had on you and others?', h3:'What has been the hardest thing for you?', h4:'What do you think needs to happen to make things right?'};
+
+function answerR(S, key){
+  const c=S.c, r=part(S,'R'), rp=P(c.R); const q=quality(r); S.asked[key]=true; S.last=r; S.turn=(S.turn||0)+1;
+  say(S,'you', `${nm(c.R)}, ${QR[key].charAt(0).toLowerCase()+QR[key].slice(1)}`);
+  let lvl = q>=55?2: q>=30?1:0;
+  if(key==='r1'){
+    if(lvl===2) say(S,c.R,`I ${fill(CASES[c.type].act,c)}. I'm not going to pretend I didn't.`);
+    else if(lvl===1) say(S,c.R,`Stuff happened. ${isStaff(c.H)?'They were on me all period.':nm(c.H)+' was part of it too.'}`);
+    else say(S,c.R, rp.traits.shame>=6? '...' : 'Why is everybody acting like it\'s just me?');
+  } else if(key==='r2'){
+    const d=domTrait(rp); if(lvl>=1){ reveal(c.R,d); say(S,c.R, pick(MOTIVE[d])); } else say(S,c.R,'I don\'t know. I wasn\'t thinking.');
+  } else if(key==='r5'){
+    if(lvl===2) say(S,c.R, rp.traits.shame>=5?'That I messed up. I keep replaying it.':'That it got way bigger than I meant it to.');
+    else if(lvl===1) say(S,c.R,'That I didn\'t want to end up here.'); else say(S,c.R,'Nothing.');
+  } else if(key==='r3'){
+    if(lvl===2) say(S,c.R,`${nm(c.H)}, obviously. And my ${rp.fam.rel}, who had to hear about it. And probably people who saw it.`);
+    else if(lvl===1) say(S,c.R,`${nm(c.H)}, I guess.`); else say(S,c.R,'Me. I\'m the one in trouble.');
+  } else if(key==='r4'){
+    if(lvl>=1) say(S,c.R, fill(pick(CASES[c.type].repair),c)); else say(S,c.R,'I don\'t know. Whatever you want.');
+  }
+  S.acc += lvl; bump(r, lvl===0?-6:2, lvl===1?5:lvl===2?3:-2);
+  if(lvl===0 && rp.traits.anger>=6) bump(r,-8,0);
+  afterTurn(S);
+}
+function answerH(S, key){
+  const c=S.c, h=part(S,'H'), hp=P(c.H); const q=quality(h); S.asked[key]=true; S.last=h; S.turn=(S.turn||0)+1;
+  say(S,'you', `${nm(c.H)}, ${QH[key].charAt(0).toLowerCase()+QH[key].slice(1)}`);
+  let lvl = q>=50?2: q>=28?1:0;
+  if(S.unsafe) lvl=Math.min(lvl,0);
+  if(key==='h1'){ const d=domTrait(hp,['fear','pride','voice','shame','anger','home','trust']); if(lvl>=1){ reveal(c.H,d); say(S,c.H,pick(HTHOUGHT[d])); } else say(S,c.H, S.unsafe?'*glances at '+nm(c.R)+'* ...It\'s fine. It was a joke.':'I don\'t know.'); }
+  if(key==='h2'){ if(lvl>=1) say(S,c.H, fill(pick(CASES[c.type].impact),c)); else say(S,c.H, S.unsafe?'It\'s not a big deal.':'...'); }
+  if(key==='h3'){ const d=domTrait(hp,['fear','pride','voice','shame','anger','home','trust']); if(lvl>=1) say(S,c.H, HARDEST[d]); else say(S,c.H,'Can we just be done?'); }
+  if(key==='h4'){ if(lvl>=1) say(S,c.H, fill(pick(CASES[c.type].needs),c)); else say(S,c.H, S.unsafe?'Nothing. I\'m fine.':'I don\'t know.'); }
+  S.heard += lvl; bump(h, lvl===0?-5:3, lvl>=1?4:-3);
+  if(lvl===2){ const r=part(S,'R'); if(r && r.open>=45){ bump(r,0,5); if(key==='h2') say(S,null,`${nm(c.R)} is quiet, listening.`);} }
+  afterTurn(S);
+}
+function afterTurn(S){
+  for(const p of S.parts){
+    if(p.role==='peer'||p.role==='fam') continue;
+    if(!p.crisisDone && p.calm<24){
+      const t=P(p.id).traits; S.crisis={p, kind: t.anger>=6 && t.anger>=t.shame ? 'blow' : 'shut'}; p.crisisDone=true;
+      if(S.crisis.kind==='blow') say(S,null,`${p.label} shoves back their chair. "${pick(['This is so stupid!','I\'m done. I\'m DONE.','Why am I even here?'])}"`);
+      else say(S,null,`${p.label} pulls their hood up and stares at the floor. They've stopped talking.`);
+      return;
+    }
+  }
+}
+function crisisChoices(S){
+  const p=S.crisis.p, ch=[];
+  if(S.crisis.kind==='blow'){
+    ch.push({label:`Stay calm and name it: "This is really hard. Take a breath. We can slow down."`, act:()=>{ say(S,'you','This is really hard. Take a breath. We can slow down.'); bump(p,22,8); say(S,null,`${p.label} breathes hard, then sits back down.`); good(S,'You stayed calm and named the feeling during an outburst.', PRINCIPLES.with); S.crisis=null; }});
+    ch.push({label:`Call a short break. Walk with them outside for a few minutes.`, act:()=>{ say(S,'you','Let\'s take five. Walk with me.'); S.parts.forEach(q=>bump(q,14,2)); bump(p,10,6); good(S,'You called a break when someone was flooded.', PRINCIPLES.silence); S.crisis=null; }});
+    ch.push({label:`Warn them: "One more outburst and this goes to the AP."`, act:()=>{ say(S,'you','One more outburst and this goes to the assistant principal.'); bump(p,-8,-22); P(p.id).traits.trust=Math.max(0,P(p.id).traits.trust-1); bad(S,'You used a threat to regain control.', PRINCIPLES.with); say(S,p.id,'Fine. Whatever.'); S.crisis=null; }});
+    ch.push({label:`Ignore it and keep going.`, act:()=>{ S.parts.forEach(q=>{ if(q!==p) bump(q,-10,-4); }); bad(S,'You kept going while someone was flooded. Everyone in the room felt less safe.', PRINCIPLES.frame); S.crisis=null; }});
+  } else {
+    ch.push({label:`Give silence. Wait with them.`, act:()=>{ say(S,null,'You let the silence sit. Ten seconds. Twenty.'); bump(p,15, P(p.id).traits.voice>=5?16:8); say(S,p.id, P(p.id).traits.voice>=5?'...Nobody ever waits for me to talk.':'...Okay.'); good(S,'You used silence instead of pushing.', PRINCIPLES.silence); S.crisis=null; }});
+    ch.push({label:`Pass the talking piece to someone else, and say you'll come back to them.`, act:()=>{ say(S,'you','I\'m going to pass the piece around, and we\'ll come back to you when you\'re ready.'); bump(p,14,6); good(S,'You took the spotlight off someone who was shutting down.', PRINCIPLES.selfdet); S.crisis=null; }});
+    ch.push({label:`Press: "I need you to answer the question."`, act:()=>{ say(S,'you','I need you to answer the question.'); bump(p,-6,-20); bad(S,'You pressed someone who had shut down.', PRINCIPLES.shame); say(S,null,`${p.label} shrugs.`); S.crisis=null; }});
+  }
+  return ch;
+}
+function meetChoices(S){
+  if(S.crisis) return crisisChoices(S);
+  if(S.done) return [{label:'See how it went', cls:'primary', act:()=>finishMeeting(S)}];
+  const c=S.c, ch=[], R=nm(c.R), H=nm(c.H), hasH=!!part(S,'H');
+  const peers=S.parts.filter(p=>p.role==='peer'), fams=S.parts.filter(p=>p.role==='fam');
+  if(S.phase==='open'){
+    ch.push({label: S.proc==='circle' ? `Open the circle: place a centerpiece, co-create guidelines with the class, and explain the talking piece.` : `Welcome everyone. Explain that this is about repairing harm, not punishment. Set guidelines and introduce the talking piece.`, tag:'Frame', act:()=>{
+      say(S,'you', S.proc==='circle'?'We\'re here because something happened that affected all of us. Let\'s agree on how we\'ll talk to each other. Only the person holding the piece speaks.':'We\'re here to understand what happened, who was affected, and what can make it right. Not to punish. Only the person holding the talking piece speaks.');
+      S.parts.forEach(p=>bump(p,8,6)); good(S,'You set a clear, safe frame.', PRINCIPLES.frame); S.phase='R'; S.holder=c.R; }});
+    ch.push({label:`Get straight to it: "${R}, what happened?"`, act:()=>{ bad(S,'You skipped the opening. No one knew the guidelines or the purpose.', PRINCIPLES.frame); S.parts.forEach(p=>bump(p,-4,-2)); S.phase='R'; S.holder=c.R; answerR(S,'r1'); }});
+    if(hasH) ch.push({label:`Open with: "We're here so ${R} can apologize to ${H}."`, act:()=>{ say(S,'you',`We're here so ${R} can apologize to ${H}.`); bump(part(S,'R'),-10,-18); bump(part(S,'H'),-4,-6); bad(S,'You scripted an apology before anyone spoke.', PRINCIPLES.apology); S.phase='R'; S.holder=c.R; }});
+    if(S.unsafe) ch.push({label:`Stop. "I'm going to pause this. I want to meet with each of you separately first."`, cls:'secondary', act:()=>{ say(S,'you','I\'m going to pause here. I\'d like to talk with each of you separately first.'); say(S,null,`${H}'s shoulders drop with relief.`); good(S,'You noticed the power imbalance and stopped the meeting.', PRINCIPLES.power); S.stopped=true; S.done=true; }});
+    return ch;
+  }
+  // always-available tools
+  const tools=[];
+  if(S.last && S.reflAt!==S.turn && (S.reflN||0)<3) tools.push({label:`Reflect back what ${S.last.label} said: "What I'm hearing is..."`, tag:'Listen', act:()=>{ S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; say(S,'you','What I\'m hearing is that this has been a lot more than it looks like from the outside. Did I get that right?'); bump(S.last,6,10); say(S,S.last.id.startsWith('fam:')?null:S.last.id, S.last.open>50?'Yeah. Exactly.':'...Kind of.'); if(S.last.role==='H') S.heard+=1; if(!S.used.reflectGood){ S.used.reflectGood=true; good(S,'You reflected back what you heard.', PRINCIPLES.reflect);} }});
+  if(S.last && S.pauseAt!==S.turn && (S.pauseN||0)<3) tools.push({label:`Pause. Let the silence sit.`, tag:'Silence', act:()=>{ S.pauseAt=S.turn; S.pauseN=(S.pauseN||0)+1; say(S,null,'You wait. The room is quiet.'); bump(S.last,8,8); if(S.last.open>55 && S.last.role==='R' && !S.used.pauseR){ S.used.pauseR=true; say(S,c.R,'...I didn\'t think about how it was for them. Honestly.'); S.acc+=1; } if(!S.used.pauseGood){ S.used.pauseGood=true; good(S,'You let silence do its work.', PRINCIPLES.silence);} }});
+  if(!S.used.truths && hasH) tools.push({label:`Name that people can live through the same moment differently, and both stories can be true for them.`, tag:'Roots', act:()=>{ S.used.truths=true; say(S,'you','Two people can live through the same moment differently. We don\'t have to agree on one story to hear each other.'); S.parts.forEach(p=>bump(p,6,5)); good(S,'You made room for multiple truths.', PRINCIPLES.truths); }});
+
+  if(S.phase==='R'){
+    for(const k of ['r1','r2','r5','r3']) if(!S.asked[k]) ch.push({label:`Ask ${R}: "${QR[k]}"`, tag:'Question', act:()=>answerR(S,k)});
+    if(!S.used.why) ch.push({label:`Ask ${R}: "Why would you do something like that?"`, act:()=>{ S.used.why=true; say(S,'you',`Why would you do something like that?`); const r=part(S,'R'); bump(r,-12, P(c.R).traits.shame>=5?-20:-10); say(S,c.R,'I don\'t KNOW. That\'s why I\'m here, right?'); bad(S,'You asked "why", which put them on trial.', PRINCIPLES.shame); afterTurn(S); }});
+    if(!S.used.lecture) ch.push({label:`Remind ${R} of the school rules and what they did wrong.`, act:()=>{ S.used.lecture=true; say(S,'you','You know the rules here. What you did is not okay, and you know it.'); bump(part(S,'R'),-6,-16); say(S,null,`${R} nods without looking up. They've heard this before.`); bad(S,'You lectured instead of asking.', PRINCIPLES.with); afterTurn(S); }});
+    ch.push(...tools);
+    if(S.asked.r1){
+      if(hasH) ch.push({label:`Pass the talking piece to ${H}.`, cls:'secondary', act:()=>{ say(S,null,`You pass the talking piece to ${H}.`); S.phase='H'; S.holder=c.H; S.last=null; if(P(c.H).traits.voice>=6) bump(part(S,'H'),4,8); }});
+      else ch.push({label:`Move on to making things right.`, cls:'secondary', act:()=>{ S.phase='agree'; S.last=null; }});
+    }
+    return ch;
+  }
+  if(S.phase==='H'){
+    for(const k of ['h1','h2','h3']) if(!S.asked[k]) ch.push({label:`Ask ${H}: "${QH[k]}"`, tag:'Question', act:()=>answerH(S,k)});
+    if(!S.used.forgive) ch.push({label:`Ask ${H}: "Do you think you can forgive ${R}?"`, act:()=>{ S.used.forgive=true; say(S,'you',`Do you think you can forgive ${R}?`); bump(part(S,'H'),-14,-10); S.heard-=1; say(S,c.H,'...I don\'t know. I guess? Do I have to answer that?'); bad(S,'You asked the harmed person to forgive.', PRINCIPLES.forgive); afterTurn(S); }});
+    if(!S.used.minimize) ch.push({label:`Reassure ${H}: "I'm sure ${R} didn't mean it that way."`, act:()=>{ S.used.minimize=true; say(S,'you',`I'm sure ${R} didn't mean it that way.`); bump(part(S,'H'),-10,-14); S.heard-=1; bad(S,'You minimized the harm, speaking for the responsible person.', PRINCIPLES.reflect); afterTurn(S); }});
+    ch.push(...tools);
+    if(S.asked.h1||S.asked.h2){
+      if(!S.used.back) ch.push({label:`Pass the talking piece back to ${R}: "What do you want to say after hearing that?"`, tag:'Piece', act:()=>{ S.used.back=true; const r=part(S,'R'); say(S,null,`You pass the talking piece to ${R}.`);
+        if(r.open>=50 && r.calm>=35){ const sorry = r.open>=60 && S.acc>=4; say(S,c.R, sorry? `I didn't know it was that bad for you. I'm sorry, ${H}. For real.` : `I... didn't know it was like that.`); S.acc+=2; S.heard+=sorry?2:1; if(sorry){S.freeApology=true; good(S,`${R} apologized freely, on their own.`, PRINCIPLES.apology);} bump(part(S,'H'),8,8); }
+        else { say(S,c.R,`They're making it sound worse than it was.`); bump(part(S,'H'),-10,-6); }
+        afterTurn(S); }});
+      if(fams.length && !S.used.fam) ch.push({label:`Ask the families: "How has this affected you?"`, tag:'Question', act:()=>{ S.used.fam=true;
+        for(const f of fams){ const st=P(f.of).fam.stance; say(S,null, `${f.label}: "`+(st==='defensive'?`My child is not the only one at fault here.`:st==='overwhelmed'?`I'm working two jobs. I didn't even know this was happening. I'm just... tired.`:`I was scared when the school called. I want to understand, and I want this fixed.`)+'"'); if(st==='defensive') bump(part(S,'H'),-4,-2); else { S.heard+=1; S.acc+=1; } }
+        good(S,'You heard from the families. Harm ripples outward.', PRINCIPLES.with); }});
+      if(peers.length && !S.used.peers) ch.push({label:`Pass the talking piece around the circle: "How has this affected our class?"`, tag:'Circle', act:()=>{ S.used.peers=true;
+        for(const pp of peers){ const t=P(pp.id).traits; say(S,pp.id, pick(t.fear>=6?['It makes me scared it could be me next.','I didn\'t say anything because I was scared.']: t.voice>=6?['I saw it and didn\'t say anything. I feel bad about that.','Everyone was laughing and I didn\'t know what to do.']:['It made class feel weird.','I didn\'t think it was a big deal until now.','I want our class to be better than this.'])); reveal(pp.id, t.fear>=6?'fear':'voice'); }
+        S.heard+=2; S.acc+=1; good(S,'The circle let bystanders name their part.', PRINCIPLES.with); }});
+      ch.push({label:`Move toward making things right.`, cls:'secondary', act:()=>{ S.phase='agree'; S.last=null; }});
+    }
+    return ch;
+  }
+  if(S.phase==='agree'){
+    if(hasH && !S.asked.h4) ch.push({label:`Ask ${H}: "${QH.h4}"`, tag:'Question', act:()=>answerH(S,'h4')});
+    if(!S.asked.r4) ch.push({label:`Ask ${R}: "${QR.r4}"`, tag:'Question', act:()=>answerR(S,'r4')});
+    if(!S.used.strength) ch.push({label:`Ask ${R}: "What strengths could you bring to making this right?"`, tag:'Roots', act:()=>{ S.used.strength=true; say(S,'you',`${R}, what strengths could you bring to making this right?`); const r=part(S,'R'); bump(r,6,12); say(S,c.R, r.open>=40? pick(['I\'m good at art. Maybe I could help fix it, or make something better.','I\'m loyal. If I say I\'ll do something, I do it.','People listen to me. I could tell them to stop.']) : 'I don\'t know if I have any.'); S.acc+=1; good(S,'You treated them as capable of repair.', PRINCIPLES.strengths); }});
+    if(!S.used.relay && !hasH && S.c.pre.H){ ch.push({label:`Share what ${H} told you they need.`, tag:'Relay', act:()=>{ S.used.relay=true; say(S,'you',`${H} told me what they need: "${fill(pick(CASES[c.type].needs),c)}"`); S.heard+=3; say(S,c.R, part(S,'R').open>=40?'Okay. I can do that.':'...Okay.'); good(S,`You carried ${H}'s voice into the room without making them be there.`, PRINCIPLES.voluntary); }}); }
+    if(!S.freeApology && !S.used.force) ch.push({label:`Tell ${R}: "I think you owe ${H} an apology. Go ahead."`, act:()=>{ S.used.force=true; say(S,'you',`I think you owe ${H} an apology. Go ahead.`); say(S,c.R,'...Sorry.'); if(hasH){ say(S,c.H,'That doesn\'t mean anything.'); bump(part(S,'H'),-10,-8); S.heard-=1; } bump(part(S,'R'),-6,-12); bad(S,'You forced an apology.', PRINCIPLES.apology); afterTurn(S); }});
+    ch.push(...tools.filter(t=>!t.label.startsWith('Name that')));
+    if(S.asked.r4 || S.asked.h4 || S.used.relay) ch.push({label:`Write the agreement together.`, cls:'secondary', act:()=>{ S.phase='build'; S.pickA={}; }});
+    return ch;
+  }
+  if(S.phase==='build'){ return buildChoices(S); }
+  if(S.phase==='close'){
+    ch.push({label:`Closing round: invite each person to share one word about how they're leaving.`, tag:'Close', act:()=>{ say(S,'you','Let\'s close with one word each: how are you leaving?'); for(const p of S.parts.slice(0,5)){ say(S,p.id.startsWith('fam:')?null:p.id, (p.id.startsWith('fam:')?p.label+': ':'')+ (p.calm>=50&&p.open>=45? pick(['Lighter.','Hopeful.','Relieved.','Okay.','Heard.']) : pick(['Tired.','Fine.','Pass.','Done.']))); } S.parts.forEach(p=>bump(p,5,3)); good(S,'You closed the circle together.', PRINCIPLES.close); S.done=true; }});
+    ch.push({label:`Thank everyone and end the meeting.`, act:()=>{ say(S,'you','Thank you all. I\'ll check in soon.'); S.done=true; }});
+    return ch;
+  }
+  return ch;
+}
+function agreementOptions(S){
+  const c=S.c, R=nm(c.R), H=nm(c.H), o=[];
+  CASES[c.type].repair.forEach((t,i)=>o.push({k:'rep'+i, t:fill(t,c).replace(/^([A-Z])/, m=>m)+'', who:R, v:0.14}));
+  o.push({k:'apoff', t:`${R} offers an apology in their own words, when they're ready.`, v:0.06});
+  o.push({k:'apreq', t:`${R} must write an apology to ${H} by Friday.`, v:-0.12, badW:'You made an apology a requirement.'});
+  o.push({k:'check', t:`You check in with both of them every couple of weeks.`, v:0.12});
+  o.push({k:'couns', t:`${R} meets with ${nm(counselor().id)} for support.`, v: P(c.R).traits.home>=6||P(c.R).traits.anger>=7 ? 0.12 : 0.03});
+  if(!isStaff(c.H)) o.push({k:'sit', t:`${R} gets a seat change and a separate lunch period for a month.`, v:-0.04, badW:'You added a punishment to the agreement that nobody asked for.'});
+  return o;
+}
+function buildChoices(S){
+  const opts=agreementOptions(S), ch=[];
+  sysOnce(S,'Agreement: choose 1 to 4 items everyone can live with. Tap to add or remove.');
+  for(const o of opts){ const on=!!S.pickA[o.k]; ch.push({label:(on?'✓ ':'+ ')+o.t, cls:on?'on':'', keep:true, act:()=>{ if(on) delete S.pickA[o.k]; else if(Object.keys(S.pickA).length<4) S.pickA[o.k]=true; }}); }
+  const n=Object.keys(S.pickA).length;
+  ch.push({label:`Read the agreement aloud and check that everyone agrees (${n} item${n===1?'':'s'})`, cls:'primary', disabled:n<1, act:()=>{
+    let v=0.42; const items=[];
+    for(const o of opts) if(S.pickA[o.k]){ v+=o.v; items.push(o.t); if(o.badW) bad(S,o.badW, o.k==='apreq'?PRINCIPLES.apology:PRINCIPLES.with); }
+    if(!S.pickA.check) v-=0.05;
+    v += Math.min(0.15, S.acc*0.015);
+    S.agreement={items, strength:clamp(v,0.1,0.92)};
+    say(S,'you','Here\'s what I heard us agree to: '+items.map(t=>t.replace(/\.$/,'')).join('; ')+'. Does that work for everyone?');
+    const hp=part(S,'H'); say(S, hp?S.c.H:S.c.R, (hp?hp:part(S,'R')).open>=40?'Yeah. That works.':'...Okay.');
+    S.phase='close'; }});
+  return ch;
+}
+function sysOnce(S,t){ if(!S._sys||S._sys!==t){ if(!S.lines.some(l=>l.text===t)) sys(S,t); S._sys=t; } }
+
+function finishMeeting(S){
+  const c=S.c, rp=P(c.R), hp=P(c.H);
+  const hasH=!!part(S,'H');
+  if(S.stopped){
+    c.status='prog'; c.carry=0; c.found.bully=true; addNote(c,'⚠ You stopped the conference: power imbalance. Consider a safety plan and separate work.');
+    log(`You stopped a conference between ${nm(c.R)} and ${nm(c.H)} when you saw a power imbalance.`);
+    showDebrief(S, 'Meeting paused'); return;
+  }
+  const heardMax = hasH ? 8 : 6, accMax=8;
+  let repair = 18 + 42*Math.min(1,Math.max(0,S.heard)/heardMax) + 25*Math.min(1,S.acc/accMax) + (S.agreement? S.agreement.strength*20 : 0);
+  repair += S.goods.length*1.5 - S.bads.length*6;
+  if(!hasH && !S.used.relay) repair = Math.min(repair, 55);
+  let acc = 15 + 60*Math.min(1,S.acc/accMax) + (S.freeApology?12:0) - (S.used.force?15:0);
+  if(S.unsafe){ repair=Math.min(repair,15); acc=Math.min(acc,30); G.st.backfires++; hp.belong=clamp(hp.belong-15); hp.traits.fear=Math.min(10,hp.traits.fear+2);
+    bad(S,`This was ongoing bullying with a real power imbalance. Bringing ${nm(c.H)} face to face with ${nm(c.R)} re-victimized them.`, PRINCIPLES.power);
+    principal().buyin=clamp(principal().buyin-6); G.recur.push({y:G.year,w:G.week+ri(1,3),type:c.type,R:c.R,H:c.H,prev:c.id}); }
+  if(c.hidden.unwilling && hasH) { repair-=12; G.st.backfires++; }
+  if(S.missedMandate){ G.later.push({y:G.year,w:G.week+ri(2,5),kind:'missed',id:c[S.missedMandate]}); }
+  repair=Math.round(clamp(repair)); acc=Math.round(clamp(acc));
+  c.status='done'; c.proc=S.proc; c.outcome={repair,acc};
+  G.st.resolved++; G.st.repairSum+=repair; G.st.repairN++; G.st.accSum+=acc; G.st.accN++; G.processCount++;
+  if(CASES[c.type].ap>=0.4) G.st.avoided++;
+  addRel(c.R,c.H,(repair-45)/1.6);
+  rp.belong=clamp(rp.belong+(repair-40)/6); if(!isStaff(c.H)) hp.belong=clamp(hp.belong+(repair-45)/5);
+  rp.traits.trust=Math.min(10, rp.traits.trust + (repair>=60?1:0));
+  G.climate=clamp(G.climate+(repair-45)/(S.proc==='circle'?12:26));
+  if(S.proc==='circle'){ for(const p of S.parts.filter(x=>x.role==='peer')){ addRel(p.id,c.H,6); addRel(p.id,c.R,3); } }
+  if(S.proc==='formal') { for(const id of [c.R,c.H]) if(!isStaff(id)) P(id).fam.stance = repair>=55 ? 'supportive' : P(id).fam.stance; }
+  const ref=P(c.ref); if(ref&&ref.kind==='staff') ref.buyin=clamp(ref.buyin+(repair-45)/5);
+  if(isStaff(c.H)) hp.buyin=clamp(hp.buyin+(repair-40)/4);
+  principal().buyin=clamp(principal().buyin+(repair-50)/12);
+  if(S.agreement){
+    G.agreements.push({id:'a'+(G.nextId++), caseId:c.id, type:c.type, R:c.R, H:c.H, ref:c.ref, items:S.agreement.items, strength:S.agreement.strength, made:{y:G.year,w:G.week},
+      checks:[{y:G.year,w:G.week+2},{y:G.year,w:G.week+5}], fu:0, fuTotal:0, status:'active'});
+  }
+  const word = repair>=75?'Real repair happened.':repair>=55?'Some repair happened.':repair>=35?'It was shaky.':'It made things worse.';
+  log(`${PROCS[S.proc].label}: ${nm(c.R)} & ${nm(c.H)} (${CASES[c.type].label.toLowerCase()}). ${word} Repair ${repair}.`);
+  S.result={repair,acc,word};
+  showDebrief(S, `${PROCS[S.proc].label}: ${word}`);
+}
+
+/* ===== TEACHER CONVERSATION (subjective referrals) ===== */
+function startTeacherTalk(caseId){
+  const c=caseById(caseId), t=P(c.H); spend(1); costEnergy(5);
+  const S={kind:'teacher', c, title:`Conversation with ${nm(t.id)}`, sub:`About the referral for ${nm(c.R)}`, lines:[], goods:[], bads:[], parts:[{id:t.id,label:nm(t.id),calm:60,open:30+t.buyin/2}], step:0, score:0};
+  say(S,null,`${nm(t.id)} is grading at their desk. "If this is about ${nm(c.R)}, I already wrote it up."`);
+  S.choices=()=>{
+    const ch=[], p=S.parts[0];
+    if(S.step===0){
+      ch.push({label:`Ask: "What happened, and what was going on for you that day?"`, tag:'With', act:()=>{ say(S,'you','What happened, and what was going on for you that day?'); say(S,t.id,`Honestly? I'd been observed that morning and it went badly. Then ${nm(c.R)} rolled their eyes and I just... wrote it.`); S.score+=2; bump(p,8,12); good(S,'You asked about the adult\'s experience too.', PRINCIPLES.with); S.step=1; }});
+      ch.push({label:`Tell them the referral seems excessive.`, act:()=>{ say(S,'you','This seems like a lot for an eye-roll.'); say(S,t.id,'So now I\'m the problem?'); bump(p,-12,-15); t.buyin=clamp(t.buyin-5); bad(S,'You judged instead of getting curious.', PRINCIPLES.with); S.step=1; }});
+      return ch;
+    }
+    if(S.step===1){
+      if(c.pre.R) ch.push({label:`Share (with permission) what ${nm(c.R)} told you about their side.`, act:()=>{ say(S,'you',`${nm(c.R)} said they felt singled out. They asked why it's always them.`); say(S,t.id,'...Huh. I didn\'t know they felt that way.'); S.score+=1; bump(p,0,6); S.step=2; }});
+      ch.push({label:`Look together at who they've written up this year. "What do you notice?"`, tag:'Identity', act:()=>{ say(S,'you','Can we look at who you\'ve written up this year, together? What do you notice?');
+        if(p.open>=45){ say(S,t.id,'...It\'s mostly the same few kids. For things I let slide with others. That\'s hard to look at.'); t.bias=Math.max(0,t.bias-2); S.score+=2; good(S,'You invited the teacher into identity work with compassion.', 'Identity work: noticing how socialization, power, and privilege shape who gets seen as "defiant."'); }
+        else { say(S,t.id,'I treat every student the same.'); t.buyin=clamp(t.buyin-3); bad(S,'They weren\'t ready to look at this yet. Trust comes first.', 'Identity work lands when there is enough relationship to hold it.'); }
+        S.step=2; }});
+      ch.push({label:`Suggest a reset: a short conversation with ${nm(c.R)} and a plan for next time.`, act:()=>{ say(S,'you',`What if the three of us met for ten minutes and made a plan for next time?`); say(S,t.id, p.open>=40?'Okay. I can do that.':'Fine. Ten minutes.'); S.score+=1; S.step=2; }});
+      return ch;
+    }
+    ch.push({label:'Thank them and wrap up.', cls:'primary', act:()=>{
+      say(S,'you','Thank you for being willing to talk about this.');
+      const repair=Math.round(clamp(35+S.score*10)); c.status='done'; c.proc='teacher'; c.outcome={repair,acc:50};
+      G.st.resolved++; G.st.repairSum+=repair; G.st.repairN++; G.st.avoided++; G.processCount++;
+      t.buyin=clamp(t.buyin+S.score*3); addRel(c.R,t.id,S.score*5); P(c.R).belong=clamp(P(c.R).belong+S.score);
+      log(`You talked with ${nm(t.id)} about their "defiance" referral of ${nm(c.R)}. Repair ${repair}.`);
+      S.result={repair}; showDebrief(S, S.title); }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+
+/* ===== REFER OUT ===== */
+function startRefer(caseId){
+  const c=caseById(caseId);
+  const S={kind:'refer', c, title:'Refer out', sub:`${CASES[c.type].label}: ${nm(c.R)} & ${nm(c.H)}`, lines:[], goods:[], bads:[], parts:[]};
+  say(S,null,'Some harm needs more than a conversation. Who should take this on?');
+  S.choices=()=>{
+    if(S.done) return [{label:'Finish', cls:'primary', act:()=>showDebrief(S,'Referral made')}];
+    const ch=[];
+    const finish=(repair,txt)=>{ spend(0.5); costEnergy(2); c.status='referred'; c.outcome={repair}; G.st.resolved++; G.st.repairSum+=repair; G.st.repairN++; log(txt); S.done=true; };
+    if(c.found.mandated && !c.reported) ch.push({label:`Report to child protective services with ${nm(counselor().id)} (mandated report).`, act:()=>{ c.reported=true; G.st.reports++; good(S,'You made the mandated report.',PRINCIPLES.mandated); finish(70,`Mandated report made for ${nm(c[c.hidden.mandated||'H'])}.`); G.st.avoided++; G.later=G.later.filter(l=>l.id!==c[c.hidden.mandated||'H']); }});
+    ch.push({label:`Refer to ${nm(counselor().id)} and administration for a bullying safety plan. Meet with each student separately.`, act:()=>{
+      if(c.hidden.bully){ good(S,'You protected the harmed student first and kept the parties apart.', PRINCIPLES.power); P(c.H).belong=clamp(P(c.H).belong+8); P(c.H).traits.fear=Math.max(0,P(c.H).traits.fear-2); principal().buyin=clamp(principal().buyin+3); G.st.avoided++; finish(68,`Safety plan for ${nm(c.H)}; ${nm(c.R)} is working with the counselor separately.`); }
+      else { bad(S,'This wasn\'t ongoing bullying. Treating it like one escalated a conflict that could have been repaired.', PRINCIPLES.pre); P(c.R).belong=clamp(P(c.R).belong-4); finish(34,`Referred a ${CASES[c.type].label.toLowerCase()} to administration as bullying.`); } }});
+    ch.push({label:`Refer to ${nm(counselor().id)} for individual support.`, act:()=>{
+      const r = c.hidden.bully ? 45 : (P(c.R).traits.home>=7||P(c.H).traits.home>=7) ? 55 : 38;
+      if(c.hidden.mandated && !c.found.mandated){ G.later=G.later.filter(l=>l.id!==c[c.hidden.mandated]); good(S,'The counselor picked up on something at home and made a report.', PRINCIPLES.mandated); G.st.reports++; }
+      finish(r,`Referred ${nm(c.R)} to the counselor.`); }});
+    ch.push({label:'Never mind. Go back.', cls:'ghost', act:()=>{ UI.scene=null; render(); }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+
+/* ===== PROACTIVE PRACTICES (the trunk) ===== */
+function startPractice(key, targetId){
+  const pr=PRACTICES[key]; spend(pr.cost);
+  G.practiceCount++;
+  if(key==='selfcare'){ G.energy=clamp(G.energy+30); log('You took an hour for yourself: a walk, lunch away from your desk, a call with a friend.'); toast('Energy restored'); render(); return; }
+  if(key==='checkin') return startCheckin(targetId);
+  if(key==='agree') return startAgreements(targetId);
+  if(key==='connect'||key==='identity') return startTraining(key,targetId);
+  if(key==='staffcare') return startStaffCare();
+}
+function classIds(tid){ return G.sIds.filter(id=>P(id).hr===tid); }
+function startCheckin(tid){
+  costEnergy(6); const t=P(tid); const ids=classIds(tid);
+  const S={kind:'circle', title:`Check-in circle: ${hrName(tid)}`, sub:`${ids.length} students · ${t.subject}`, lines:[], goods:[], bads:[], parts:[], step:0, q:1, tid, ids, revealed:[]};
+  say(S,null, t.buyin<35 ? `${nm(tid)} stands by the door, arms folded. "We have a test Friday, so let's make it quick."` : `${nm(tid)} has already pushed the desks back.`);
+  S.choices=()=>{
+    const ch=[];
+    if(S.step===0){
+      ch.push({label:'Open with a centerpiece the class helped make and a short reading. Revisit the class guidelines together.', tag:'Frame', act:()=>{ say(S,'you','Let\'s start with our centerpiece and remind ourselves of the guidelines we made: speak from the heart, listen from the heart, and it\'s always OK to pass.'); S.q+=1; good(S,'You opened the circle with care.', PRINCIPLES.frame); S.step=1; }});
+      ch.push({label:'Skip the opening and go straight into the first question.', act:()=>{ say(S,null,'A few students are still talking as the piece starts moving.'); S.q-=1; S.step=1; }});
+      return ch;
+    }
+    if(S.step===1){
+      const rounds=[['Check-in: share a rose and a thorn from your week.','rose'],['Values: what does respect look like to you?','values'],['Story: tell about a time someone had your back.','story']];
+      for(const [lbl,k] of rounds) ch.push({label:lbl, tag:'Round', act:()=>{ say(S,'you',lbl);
+        for(const id of shuffle(ids).slice(0,4)){ const p=P(id), d=domTrait(p,['home','fear','voice','pride','shame']); if(reveal(id,d)) S.revealed.push(id);
+          const lines={rose:{home:'Rose: my cousin visited. Thorn: we might have to move.',fear:'Rose: nothing. Thorn: walking home.',voice:'Rose: this, actually. Nobody asks.',pride:'Rose: I won my game. Thorn: none.',shame:'Pass.'},
+            values:{home:'Respect is when people don\'t yell.',fear:'Respect is when you feel safe.',voice:'When people actually listen and don\'t cut you off.',pride:'When people don\'t try to embarrass you.',shame:'...Pass.'},
+            story:{home:'My neighbor watched my little brother when my mom was in the hospital.',fear:'Someone walked me to the bus when kids were following me.',voice:'A teacher last year stayed after to hear my side.',pride:'My team, when I messed up in a game.',shame:'Pass.'}}[k][d];
+          say(S,id,lines); }
+        S.step=2; S.round=k; }});
+      return ch;
+    }
+    if(S.step===2){
+      const kid=pick(ids), ev=S.evt||(S.evt=pick(['pass','joke']));
+      S.kid=S.kid||kid;
+      if(ev==='pass'){ say0(S,`${nm(S.kid)} holds the piece for a long moment, then passes it without speaking.`);
+        ch.push({label:`Accept it warmly: "Thank you. You can always pass."`, tag:'Self-determination', act:()=>{ say(S,'you','Thank you. You can always pass.'); S.q+=1; good(S,'You honored a pass.', PRINCIPLES.selfdet); S.step=3; }});
+        ch.push({label:`Encourage them: "Come on, everyone shares something."`, act:()=>{ say(S,'you','Come on, everyone shares something.'); say(S,S.kid,'...I don\'t know. Fine. Good.'); S.q-=1; bad(S,'You pushed a student who chose to pass.', PRINCIPLES.selfdet); P(S.kid).belong=clamp(P(S.kid).belong-4); S.step=3; }});
+      } else { say0(S,`${nm(S.kid)} makes a joke when it's their turn. A few students laugh, and one student's face falls.`);
+        ch.push({label:`Let the piece do its work. Say nothing, and let it come back around.`, tag:'Silence', act:()=>{ say(S,null,'The piece moves on. When it comes back, the student who laughed says, "Sorry. That wasn\'t cool."'); S.q+=1; good(S,'You trusted the circle to hold its own norms.', PRINCIPLES.silence); S.step=3; }});
+        ch.push({label:`Stop the circle and correct ${nm(S.kid)} in front of everyone.`, act:()=>{ say(S,'you',`${nm(S.kid)}, that's not okay in circle.`); S.q-=1; P(S.kid).belong=clamp(P(S.kid).belong-5); bad(S,'You shamed a student publicly in a space meant for belonging.', PRINCIPLES.shame); S.step=3; }});
+      }
+      return ch;
+    }
+    ch.push({label:'Closing round: one word for how you\'re leaving.', cls:'primary', act:()=>{
+      say(S,'you','Let\'s close: one word for how you\'re leaving.'); say(S,null, S.q>=2?'"Calm." "Good." "Seen." "Hungry." Laughter.':'"Fine." "Pass." "Done."');
+      const q=Math.max(0,S.q); for(let a=0;a<ids.length;a++) for(let b=a+1;b<ids.length;b++) if(chance(0.5)) addRel(ids[a],ids[b], q*1.5);
+      ids.forEach(id=>P(id).belong=clamp(P(id).belong+q*1.5));
+      G.climate=clamp(G.climate+0.6+q*0.5); t.buyin=clamp(t.buyin+2+q*1.5); G.st.circles++; G.lastCircle[tid]={y:G.year,w:G.week};
+      if(G.st.circles>=1 && t.buyin>=55 && !t.trained.checkin_self && chance(0.3)){ t.trained.checkin_self=true; G.log.push(`${nm(tid)} says they'll start running their own Monday check-ins.`); }
+      log(`Check-in circle in ${hrName(tid)}.`+(S.revealed.length?` You learned more about ${S.revealed.map(nm).join(', ')}.`:''));
+      showDebrief(S,S.title); }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+function say0(S,t){ if(!S.lines.some(l=>l.text===t)) say(S,null,t); }
+function startAgreements(tid){
+  costEnergy(6); const t=P(tid);
+  const S={kind:'circle', title:`Communal agreements: ${hrName(tid)}`, sub:'Co-creating how we treat each other', lines:[], goods:[], bads:[], parts:[], step:0, q:1};
+  say(S,null,'Chart paper is on the wall. Markers are in the middle of the circle.');
+  S.choices=()=>{
+    const ch=[];
+    if(S.step===0){
+      ch.push({label:`Ask: "What do we need from each other to do our best learning?" and chart every answer.`, tag:'With', act:()=>{ say(S,'you','What do we need from each other to do our best learning here?'); say(S,null,'"No put-downs." "Phones away in group work." "Don\'t laugh when someone gets it wrong." The list grows.'); S.q+=1; good(S,'You built agreements WITH the class.', PRINCIPLES.with); S.step=1; }});
+      ch.push({label:'Present your own list of rules and ask the class to vote yes.', act:()=>{ say(S,null,'Everyone votes yes. Nobody really reads it.'); S.q-=1; bad(S,'Pre-made rules handed down are compliance, not agreement.', PRINCIPLES.with); S.step=1; }});
+      return ch;
+    }
+    if(S.step===1){
+      const kid=S.kid||(S.kid=pick(classIds(tid)));
+      say0(S,`${nm(kid)}: "Rules don't matter. Teachers don't follow them anyway."`);
+      ch.push({label:`Ask: "What would you want the adults to agree to?" and add it to the chart.`, tag:'Equity', act:()=>{ say(S,'you','That\'s fair. What would you want the adults in this room to agree to?'); say(S,kid,'...Don\'t call us out in front of everyone. Talk to us after.'); say(S,null,`${nm(tid)} pauses, then writes it on the chart.`); S.q+=1; t.buyin=clamp(t.buyin+2); good(S,'You made the agreements go both ways.', 'Equity and respect: agreements are communal, so adults keep them too.'); S.step=2; }});
+      ch.push({label:`Remind them that adults make the rules for a reason.`, act:()=>{ say(S,'you','Adults make the rules for a reason.'); say(S,null,`${nm(kid)} shrugs and checks out.`); S.q-=1; P(kid).belong=clamp(P(kid).belong-3); bad(S,'You shut down a student voice that was naming a real power dynamic.', PRINCIPLES.truths); S.step=2; }});
+      return ch;
+    }
+    ch.push({label:'Everyone signs the chart. Close the circle.', cls:'primary', act:()=>{
+      const q=Math.max(0,S.q); G.classAgree[tid]={y:G.year, until:G.week+4+q*2};
+      classIds(tid).forEach(id=>P(id).belong=clamp(P(id).belong+q*2)); G.climate=clamp(G.climate+0.5+q*0.5); t.buyin=clamp(t.buyin+3);
+      log(`Communal agreements in ${hrName(tid)}. Fewer referrals expected from that class for ${4+q*2} weeks.`);
+      showDebrief(S,S.title); }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+function startTraining(key, tid){
+  costEnergy(8); const t=P(tid);
+  const S={kind:'train', title:`${PRACTICES[key].label} with ${nm(tid)}`, sub:`${t.subject} · buy-in ${Math.round(t.buyin)}`, lines:[], goods:[], bads:[], parts:[], step:0, q:0};
+  if(key==='connect') say(S,null,`You sit with ${nm(tid)} during their planning period.`);
+  else say(S,null,`You sit with ${nm(tid)}. You've brought their referral data, and coffee.`);
+  S.choices=()=>{
+    const ch=[];
+    if(S.step===0){
+      if(key==='connect'){
+        ch.push({label:`Model an affective statement using a real moment from their class: "I feel ___ when ___ because ___."`, act:()=>{ say(S,'you','Try it with Tuesday: "I feel frustrated when people talk during instructions, because I want everyone to get this."'); S.q+=2; S.step=1; }});
+        ch.push({label:`Hand them a handout on restorative questions to read later.`, act:()=>{ say(S,null,'They put it in a pile with the others.'); S.q-=1; S.step=1; }});
+      } else {
+        ch.push({label:`Start with yourself: share a time your own upbringing shaped how you saw a student.`, tag:'Roots', act:()=>{ say(S,'you','I\'ll go first. I grew up thinking quiet meant respectful. It took me years to see how that shaped who I called "disrespectful."'); S.q+=2; S.step=1; }});
+        ch.push({label:`Show them the data: who they've referred, broken down by student.`, act:()=>{ say(S,null,'They look at the chart for a long time.'); S.q+=0; S.step=1; }});
+      }
+      return ch;
+    }
+    if(S.step===1){
+      const skeptic = t.buyin<45;
+      say0(S, skeptic ? (key==='connect'?`${nm(tid)}: "So I'm supposed to just let them disrespect me?"`:`${nm(tid)}: "Are you calling me biased?"`) : `${nm(tid)}: "Okay. I want to try this."`);
+      if(skeptic){
+        ch.push({label:`Hold space: "Tell me about a moment that felt like that."`, tag:'Holding space', act:()=>{ say(S,'you','Tell me about a moment that felt like that.'); say(S,tid,'...Third period. Every day. I feel like I\'m losing them.'); S.q+=2; good(S,'You held space for the teacher\'s experience.', PRINCIPLES.with); S.step=2; }});
+        ch.push({label:`Argue with research: show the studies.`, act:()=>{ say(S,tid,'Studies aren\'t my third period.'); S.q-=1; S.step=2; }});
+        ch.push({label:`Remind them the principal expects everyone to do this.`, act:()=>{ say(S,tid,'Got it.'); S.q-=2; bad(S,'You used authority instead of relationship. That gets compliance, not buy-in.', PRINCIPLES.with); S.step=2; }});
+      } else {
+        ch.push({label:`Practice together: role-play a hallway moment.`, act:()=>{ say(S,null,'You play a student. They try an affective statement. They laugh, then try again. Better.'); S.q+=2; S.step=2; }});
+      }
+      return ch;
+    }
+    ch.push({label:'Wrap up and plan a follow-up.', cls:'primary', act:()=>{
+      const q=Math.max(0,S.q); t.trained[key]=true; t.buyin=clamp(t.buyin+4+q*3); G.st.trainings++;
+      if(key==='identity') t.bias=Math.max(0,t.bias-(1+q)); else { t.bias=Math.max(0,t.bias-(q>=3?1:0)); }
+      G.climate=clamp(G.climate+0.5);
+      log(`${PRACTICES[key].label} session with ${nm(tid)}.`);
+      showDebrief(S,S.title); }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+function startStaffCare(){
+  costEnergy(4);
+  const S={kind:'circle', title:'Staff community-care circle', sub:'Adults need circles too', lines:[], goods:[], bads:[], parts:[], step:0, q:0};
+  say(S,null,'Six staff members show up with their lunches. Some look skeptical. Some just look tired.');
+  S.choices=()=>{
+    if(S.step===0) return [
+      {label:'Round: "What is one thing that\'s been heavy this month, and one thing that\'s kept you going?"', act:()=>{ say(S,null,'The piece goes around. Someone talks about a sick parent. Someone talks about a former student who emailed. The room softens.'); S.q=2; good(S,'You cared for the people who care for students.', PRINCIPLES.care); S.step=1; }},
+      {label:'Use the time to explain the restorative program and its data.', act:()=>{ say(S,null,'People eat and nod. Two check their phones.'); S.q=0; S.step=1; }}];
+    return [{label:'Close the circle.', cls:'primary', act:()=>{ for(const t of staff()) t.buyin=clamp(t.buyin+1+S.q*1.5); G.energy=clamp(G.energy+5+S.q*3); log('Staff community-care circle.'); showDebrief(S,S.title); }}];
+  };
+  UI.scene=S; render();
+}
+
+/* ===== FOLLOW-UP ===== */
+function followUp(aid){
+  const a=G.agreements.find(x=>x.id===aid); spend(0.5); costEnergy(2); a.fu++; a.fuTotal++;
+  const R=P(a.R); const ok = a.strength + 0.1 - R.traits.home*0.01 > 0.45;
+  log(`Check-in with ${nm(a.R)} and ${nm(a.H)}: ${ok?'things are mostly on track.':'it\'s been rocky, but they\'re still trying.'}`);
+  toast(ok?'On track':'A bit rocky. Glad you checked.'); render();
+}
+
+/* ---------- 9. UI ---------- */
+let HANDLERS=[];
+function btn(label, fn, cls, dis, extra){ const i=HANDLERS.push(fn)-1; return `<button data-h="${i}" class="${cls||''}" ${dis?'disabled':''} ${extra||''}>${label}</button>`; }
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-h]'); if(!b || b.disabled) return;
+  const fn=HANDLERS[+b.dataset.h]; if(fn){ e.preventDefault(); fn(e); }
+});
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+const PIECE_SVG = `<svg class="piece" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="20" rx="3" fill="var(--accent)"/><circle cx="12" cy="7" r="1.6" fill="var(--paper)"/></svg>`;
+const HERO_SVG = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent2)" stroke-width="3" stroke-dasharray="4 7"/>
+ ${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2; return `<circle cx="${60+44*Math.cos(a)}" cy="${60+44*Math.sin(a)}" r="6" fill="var(--chip)" stroke="var(--muted)"/>`;}).join('')}
+ <rect x="54" y="30" width="12" height="60" rx="6" fill="var(--accent)"/><circle cx="60" cy="42" r="3" fill="var(--paper)"/><path d="M54 70h12" stroke="var(--paper)" stroke-width="2"/></svg>`;
+
+function render(){
+  HANDLERS=[];
+  const app=$('#app');
+  let h='';
+  if(!G){ h=titleScreen(); }
+  else if(UI.scene){ h=sceneView(UI.scene); }
+  else {
+    h = topbar() + `<div class="wrap">` + ({week:weekTab, people:peopleTab, tree:treeTab, chron:chronTab, menu:menuTab}[UI.tab]||weekTab)() + `</div>` + tabsBar();
+  }
+  if(UI.modal) h += modalView(UI.modal);
+  app.innerHTML=h;
+  if(UI.scene){ const t=$('.transcript'); if(t) t.scrollTop=t.scrollHeight; }
+  if(UI.scrollTop){ window.scrollTo(0,0); UI.scrollTop=false; }
+}
+function go(tab){ UI.tab=tab; UI.view=null; UI.scrollTop=true; render(); }
+
+function titleScreen(){
+  const auto=localStorage.getItem('tp_auto'); let meta='';
+  if(auto){ try{ const g=JSON.parse(auto); meta=`${esc(g.school)} · Year ${g.year}, Week ${g.week}`; }catch(e){} }
+  UI.newDiff = UI.newDiff || 'standard';
+  return `<div class="wrap"><div class="title-hero">${HERO_SVG}<h1>The Talking Piece</h1>
+  <p class="muted">A year as a restorative practices facilitator at a middle school.<br>Repair harm. Build trust. Keep the circle going.</p></div>
+  ${auto?`<div class="card"><h3>Continue</h3><p class="muted small">${meta}</p>${btn('Continue',()=>{ loadFrom('tp_auto'); },'primary')}</div>`:''}
+  <div class="card"><h3>New school year</h3>
+   <label class="small muted">School name (leave blank for a random one)</label>
+   <input type="text" id="schoolName" maxlength="40" placeholder="e.g. Cedar Middle School" autocomplete="off">
+   <p class="small muted" style="margin-top:12px">Difficulty</p>
+   <div class="seg">${btn('Standard: 10 hours/week',()=>{UI.newDiff='standard';keepName();render();},UI.newDiff==='standard'?'on':'')}${btn('Gentle: 12 hours/week, more hints',()=>{UI.newDiff='easy';keepName();render();},UI.newDiff==='easy'?'on':'')}</div>
+   <p></p>${btn('Begin the year',()=>{ const n=($('#schoolName')||{}).value||''; newGame({diff:UI.newDiff, school:n}); UI.tab='week'; UI.modal={kind:'intro'}; autosave(); render(); },'primary')}
+  </div>
+  <div class="card row">${btn('Load or import a save',()=>{ UI.modal={kind:'load'}; render(); })}${btn('Field guide',()=>{ UI.modal={kind:'guide'}; render(); })}</div>
+  <p class="tiny muted" style="text-align:center">Grounded in restorative justice practice. The framework is from Amplify RJ, with circle practice that has Indigenous roots, and work by Zehr, IIRP, and Pranis. For learning and reflection, not clinical or legal guidance.</p></div>`;
+}
+let _keptName='';
+function keepName(){ const i=$('#schoolName'); if(i) _keptName=i.value; setTimeout(()=>{ const j=$('#schoolName'); if(j) j.value=_keptName; },0); }
+
+function hoursDots(){ let s=''; const max=Math.max(G.hoursMax,Math.ceil(G.hours)); for(let i=0;i<max;i++) s+=`<i class="${i<Math.floor(G.hours)?'':'used'}"></i>`; return s; }
+function topbar(){
+  const sc=scores();
+  return `<div class="topbar"><div class="inner"><span class="brand">${esc(G.school)}</span>
+   <span class="chip">Year ${G.year} · Week ${G.week}/36</span>
+   <span class="hours" title="hours left">${hoursDots()}</span><span class="small"><b>${G.hours}</b> h left</span>
+   <span class="chip ${G.energy<30?'bad':G.energy<55?'warn':'good'}">Energy ${Math.round(G.energy)}</span>
+   <span class="chip">Well-being <b>${sc.well}</b></span></div></div>`;
+}
+function tabsBar(){
+  const t=(k,icon,l)=>btn(`<b>${icon}</b>${l}`,()=>go(k),UI.tab===k?'on':'');
+  return `<nav class="tabs">${t('week','◎','This week')}${t('people','☺','People')}${t('tree','❦','The tree')}${t('chron','✎','Chronicle')}${t('menu','☰','Menu')}</nav>`;
+}
+
+/* ----- WEEK TAB ----- */
+function openCases(){ return G.cases.filter(c=>c.status==='new'||c.status==='prog'); }
+function weekTab(){
+  if(G.over==='shutdown') return `<div class="card hint"><h2>The program has been shut down</h2><p>Discipline is back in the AP's office. You can explore the people, the tree, and the chronicle, then start again.</p><div class="row">${btn('Review',()=>{UI.modal={kind:'review'};render();},'primary')}${btn('New school',()=>{ G=null; UI={tab:'week'}; render(); })}</div></div>`;
+  if(UI.view && UI.view.case) return caseView(caseById(UI.view.case));
+  let h='';
+  if(G.weekEvent) h+=`<div class="card hint"><b>This week:</b> ${esc(G.weekEvent)}</div>`;
+  const oc=openCases();
+  h+=`<h2>Referrals <span class="muted small">(${oc.length})</span></h2>`;
+  if(!oc.length) h+=`<p class="muted">No open referrals. Use your time for proactive practices.</p>`;
+  for(const c of oc){
+    const pre=[c.pre.H?`<span class="chip good">Pre: ${esc(nm(c.H))} ✓</span>`:'', c.pre.R?`<span class="chip good">Pre: ${esc(nm(c.R))} ✓</span>`:''].join('');
+    const warn=(c.notes||[]).some(n=>n.startsWith('⚠'))?'<span class="chip bad">⚠ safety concern</span>':'';
+    h+=`<div class="card casecard ${c.status==='prog'?'prog':''}">
+      <div class="row"><b class="grow">${CASES[c.type].label}${c.prev?' <span class="chip warn">repeat</span>':''}</b>
+       <span class="chip">${c.status==='new'?'New':c.carry?'Goes to AP this Friday':'In progress'}</span></div>
+      <p>${esc(caseText(c))}</p>
+      <div>${pre}${warn}<span class="chip">Referred by ${esc(nm(c.ref))}</span></div><p></p>
+      ${btn('Open case →',()=>{ UI.view={case:c.id}; UI.scrollTop=true; render(); },'secondary')}</div>`;
+  }
+  const done=G.cases.filter(c=>c.y===G.year&&c.w<=G.week&&(c.status==='done'||c.status==='referred')&&c.doneW===undefined);
+  // follow-ups
+  const ags=G.agreements.filter(a=>a.status==='active');
+  if(ags.length){
+    h+=`<h2>Agreements to follow up</h2><p class="small muted">Checking in (0.5 h) makes agreements more likely to hold.</p>`;
+    for(const a of ags){ const nx=a.checks[0];
+      h+=`<div class="card"><div class="row"><div class="grow"><b>${esc(nm(a.R))} &amp; ${esc(nm(a.H))}</b> <span class="muted small">· ${CASES[a.type].label} · made week ${a.made.w}</span><br>
+       <span class="small">${a.items.map(esc).join(' · ')}</span><br><span class="tiny muted">Next check: week ${nx?nx.w:'-'}${a.fu?' · you checked in this week ✓':''}</span></div>
+       ${btn('Check in · 0.5 h',()=>followUp(a.id),'small',a.fu>0||!canSpend(0.5))}</div></div>`; }
+  }
+  h+=`<h2>Proactive practices</h2><p class="small muted">The trunk of the tree. These build community before harm happens.</p><div class="people">`;
+  for(const k in PRACTICES){ const p=PRACTICES[k];
+    h+=btn(`<b>${p.label}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`, ()=>{
+      if(p.who==='class'||p.who==='teacher'){ UI.modal={kind:'pickTarget', key:k}; render(); } else startPractice(k);
+    }, 'person', !canSpend(p.cost)); }
+  h+=`</div><p></p>`;
+  h+=`<div class="card"><div class="row"><div class="grow small">${oc.filter(c=>c.status==='new').length?`<b>${oc.filter(c=>c.status==='new').length}</b> untouched referral(s) will go to ${esc(nm(ap().id))}, the assistant principal, at the end of the week.`:'Ready when you are.'}</div>
+    ${btn('End week →',()=>{ doEndWeek(); },'primary')}</div></div>`;
+  return h;
+}
+function doEndWeek(){
+  const s=endWeek(); UI.view=null; UI.modal={kind:'weekend', s}; autosave(); UI.scrollTop=true; render();
+}
+function caseView(c){
+  if(!c){ UI.view=null; return weekTab(); }
+  const T=CASES[c.type], R=nm(c.R), H=nm(c.H);
+  let h=btn('← Back to the week',()=>{UI.view=null;render();},'ghost small');
+  h+=`<div class="card casecard"><h2>${T.label}</h2><p>${esc(caseText(c))}</p>
+   <div class="row">${btn(`<b>${esc(full(c.R))}</b><br><span class="small muted">responsible</span>`,()=>{UI.modal={kind:'person',id:c.R};render();},'small')}
+   ${btn(`<b>${esc(full(c.H))}</b><br><span class="small muted">harmed</span>`,()=>{UI.modal={kind:'person',id:c.H};render();},'small')}</div>
+   <p class="small muted">Referred by ${esc(full(c.ref))}. If nothing is done, the AP will likely ${T.ap>=0.6?'suspend':T.ap>=0.3?'suspend or give detention':'give detention'}.</p>`;
+  if(c.prev){ const pc=caseById(c.prev); h+=`<p class="small warn">This has happened before${pc?` (week ${pc.w}, ${CASES[pc.type].label.toLowerCase()}${pc.outcome&&pc.outcome.apResult?', handled by the AP':''})`:''}.</p>`; }
+  h+=`</div>`;
+  if(c.notes&&c.notes.length) h+=`<div class="card"><h3>Case notes</h3><ul class="list">${c.notes.map(n=>`<li class="${n.startsWith('⚠')?'bad':''}">${esc(n)}</li>`).join('')}</ul></div>`;
+  h+=`<div class="card"><h3>1 · Pre-conferences</h3><p class="small muted">Meet each person separately first. Hear their story, check willingness, and look for safety and power problems.</p><div class="row">`;
+  for(const w of ['H','R']){ const id=c[w];
+    h+= c.pre[w] ? `<span class="chip good">✓ Met with ${esc(nm(id))}${c.pre[w].willing===false?' (not willing to meet)':''}</span>` :
+      btn(`Pre-conference with ${esc(nm(id))} · 1 h`,()=>startPre(c.id,w),'', !canSpend(1));
+  }
+  h+=`</div></div>`;
+  h+=`<div class="card"><h3>2 · Choose a process</h3>`;
+  if(G.diff==='easy' && !c.pre.H && !c.pre.R) h+=`<p class="small warn">Hint: you haven't met with anyone separately yet.</p>`;
+  const procs=['conv','conf','formal']; if(T.circleOK) procs.push('circle'); if(T.subjective) procs.unshift('teacher'); procs.push('refer');
+  for(const k of procs){ const p=PROCS[k];
+    let lbl=p.label; if(k==='conv') lbl+=` with ${R}`; if(k==='teacher') lbl=`Conversation with ${nm(c.H)}`;
+    h+=btn(`<b>${esc(lbl)}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`,()=>{
+      if(k==='refer') startRefer(c.id); else if(k==='teacher') startTeacherTalk(c.id); else startMeeting(c.id,k);
+    },'choice', !canSpend(p.cost));
+  }
+  h+=btn(`<b>Send to the assistant principal now</b> <span class="chip">0 h</span><br><span class="small muted">Traditional discipline. Frees up your time, but the harm usually goes unaddressed.</span>`,()=>{
+    c.status='ap'; const r=suspendOrNot(c); log('Sent to the AP: '+r); UI.view=null; autosave(); toast('Sent to the AP'); render(); },'choice');
+  h+=`</div>`;
+  return h;
+}
+
+/* ----- SCENE ----- */
+function sceneView(S){
+  let h=`<div class="wrap"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div>
+    <span class="chip">${G.hours} h left</span></div>`;
+  if(S.parts && S.parts.length) h+=`<div style="margin:8px 0">${S.parts.map(p=>`<span class="chip">${S.holder===p.id?PIECE_SVG:''}<b>${esc(p.label)}</b>: ${sceneMood(p)}</span>`).join('')}</div>`;
+  h+=`<div class="transcript">`;
+  for(const l of S.lines){
+    if(l.cls==='narr'||l.cls==='sys') h+=`<div class="line ${l.cls}">${esc(l.text)}</div>`;
+    else if(l.who==='you') h+=`<div class="line you"><b>You:</b> ${esc(l.text)}</div>`;
+    else h+=`<div class="line"><b>${esc(nm(l.who))}:</b> ${esc(l.text)}</div>`;
+  }
+  h+=`</div><div style="margin-top:10px">`;
+  for(const c of S.choices()){
+    h+=btn(esc(c.label)+tagFor(c.tag), ()=>{ c.act(); if(UI.scene===S) render(); }, 'choice '+(c.cls||''), c.disabled);
+  }
+  h+=`</div></div>`;
+  return h;
+}
+function showDebrief(S, title){ UI.scene=null; UI.view=UI.view; UI.modal={kind:'debrief', S, title}; autosave(); render(); }
+
+/* ----- PEOPLE TAB ----- */
+function peopleTab(){
+  UI.pview=UI.pview||'students';
+  let h=`<h2>People</h2><div class="seg">${['students','staff','web'].map(k=>btn({students:'Students',staff:'Staff',web:'Relationship web'}[k],()=>{UI.pview=k;render();},UI.pview===k?'on':'')).join('')}</div><p></p>`;
+  if(UI.pview==='students'){
+    for(const g of [6,7,8]){
+      h+=`<h3>Grade ${g}</h3><div class="people">`;
+      for(const s of students().filter(s=>s.grade===g).sort((a,b)=>a.first.localeCompare(b.first))){
+        const k=Object.keys(s.known).length;
+        h+=btn(`<b>${esc(s.first)} ${esc(s.last)}</b><br><span class="tiny muted">Belonging</span><div class="meter"><span style="width:${s.belong}%;background:${s.belong<35?'var(--bad)':s.belong<55?'var(--warn)':'var(--good)'}"></span></div>
+          <span class="tiny muted">${k?k+' trait'+(k>1?'s':'')+' known':'Not known yet'}${s.susp?` · suspended ×${s.susp}`:''}</span>`,()=>{UI.modal={kind:'person',id:s.id};render();},'person');
+      }
+      h+=`</div>`;
+    }
+  } else if(UI.pview==='staff'){
+    h+=`<div class="people">`;
+    for(const t of staff()){
+      h+=btn(`<b>${esc(t.title+' '+t.first+' '+t.last)}</b><br><span class="small muted">${roleLabel(t)}</span><div class="meter"><span style="width:${t.buyin}%"></span></div><span class="tiny muted">Buy-in ${Math.round(t.buyin)}${Object.keys(t.trained).filter(k=>PRACTICES[k]).map(k=>' · '+PRACTICES[k].label).join('')}</span>`,()=>{UI.modal={kind:'person',id:t.id};render();},'person');
+    }
+    h+=`</div>`;
+  } else h+=webView();
+  return h;
+}
+function roleLabel(t){ return {principal:'Principal',ap:'Assistant principal (discipline)',counselor:'Counselor',custodian:'Custodian',teacher:`${t.subject} · grade ${t.hr} homeroom`}[t.role]; }
+function webView(){
+  const ss=students(); const N=ss.length, cx=280, cy=280, R=240; const pos={};
+  ss.sort((a,b)=>a.grade-b.grade||a.hr.localeCompare(b.hr)).forEach((s,i)=>{ const a=i/N*Math.PI*2-Math.PI/2; pos[s.id]=[cx+R*Math.cos(a), cy+R*Math.sin(a)]; });
+  let lines='';
+  for(const k in G.rel){ const [a,b]=k.split('|'); if(!pos[a]||!pos[b]) continue; const v=G.rel[k];
+    if(v>=35) lines+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--good)" stroke-opacity="${Math.min(.9,v/100)}" stroke-width="${1+v/40}"/>`;
+    else if(v<=-25) lines+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--bad)" stroke-opacity="${Math.min(.9,-v/90)}" stroke-width="${1+(-v)/40}" stroke-dasharray="5 4"/>`; }
+  let dots='';
+  for(const s of ss){ const [x,y]=pos[s.id]; const i=HANDLERS.push(()=>{UI.modal={kind:'person',id:s.id};render();})-1;
+    dots+=`<g data-h="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="${s.belong<35?'var(--bad)':s.belong<55?'var(--warn)':'var(--accent2)'}" stroke="var(--paper)" stroke-width="2"/>
+     <text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">${esc(s.first.slice(0,2))}</text></g>`; }
+  return `<p class="small muted">Green lines are friendships, red dashed lines are conflicts. Dot color is belonging. Tap a student.</p>
+   <svg class="web" viewBox="0 0 560 560">${lines}${dots}</svg>`;
+}
+function personModal(id){
+  const p=P(id); if(!p) return '';
+  let h=`<h2>${esc(full(id))}</h2>`;
+  if(p.kind==='student'){
+    h+=`<p class="muted">Grade ${p.grade} · ${esc(hrName(p.hr))}<br>Family: ${esc(p.fam.name)} (${esc(p.fam.rel)}), seems ${esc(p.fam.stance)}</p>
+     <p class="small">Belonging</p><div class="meter"><span style="width:${p.belong}%"></span></div>`;
+  } else {
+    h+=`<p class="muted">${roleLabel(p)}</p><p class="small">Buy-in</p><div class="meter"><span style="width:${p.buyin}%"></span></div>`;
+    const tr=Object.keys(p.trained).filter(k=>PRACTICES[k]); if(tr.length) h+=`<p class="small">Trained: ${tr.map(k=>PRACTICES[k].label).join(', ')}</p>`;
+  }
+  const known=Object.keys(p.known);
+  h+=`<h3>What you've learned</h3>`;
+  if(!known.length) h+=`<p class="muted small">Nothing yet. Pre-conferences, conversations, and circles help you get to know people.</p>`;
+  else h+=`<ul class="list">${known.map(k=>`<li><b>${TRAITS[k].label}: ${lvl(p.traits[k])}.</b> <span class="small muted">${TRAITS[k].hint}</span></li>`).join('')}</ul>`;
+  if(p.kind==='student'){
+    const ties=G.sIds.filter(o=>o!==id).map(o=>[o,rel(id,o)]).filter(x=>Math.abs(x[1])>=30).sort((a,b)=>b[1]-a[1]);
+    const fr=ties.filter(x=>x[1]>0).slice(0,5), en=ties.filter(x=>x[1]<0);
+    h+=`<h3>Relationships</h3><p class="small">${fr.length?'Close to: '+fr.map(x=>esc(nm(x[0]))).join(', '):'No close friends yet.'}</p>`;
+    if(en.length) h+=`<p class="small bad">Conflict with: ${en.map(x=>esc(nm(x[0]))).join(', ')}</p>`;
+  }
+  const cs=G.cases.filter(c=>c.R===id||c.H===id);
+  if(cs.length){ h+=`<h3>History</h3><ul class="list small">${cs.map(c=>`<li>Week ${c.w}: ${CASES[c.type].label} (${c.R===id?'responsible':'harmed'}): ${c.status==='ap'?(c.outcome&&c.outcome.apResult)||'AP':c.status==='done'?'restorative process, repair '+(c.outcome?c.outcome.repair:'?'):c.status==='referred'?'referred out':'open'}</li>`).join('')}</ul>`; }
+  return h;
+}
+
+/* ----- TREE TAB ----- */
+function hashR(n){ let x=Math.sin(n*9301+49297)*233280; return x-Math.floor(x); }
+function treeSVG(sc){
+  const trunkW=14+Math.min(26,G.practiceCount*1.4), nb=Math.min(9,2+Math.floor(G.processCount/2));
+  const leaves=Math.round((sc.rel+sc.climate)/200*60), fruit=Math.round((sc.repair+sc.acc)/200*18*Math.min(1,(G.processCount+1)/6));
+  const rootN=3+Math.round(sc.equity/20)+Math.min(4,G.st.trainings);
+  let s=`<svg viewBox="0 0 400 360" style="width:100%;max-width:520px;display:block;margin:0 auto">`;
+  s+=`<rect x="0" y="230" width="400" height="130" fill="var(--chip)"/>`;
+  for(let i=0;i<rootN;i++){ const dx=(i-(rootN-1)/2)*(150/Math.max(1,rootN-1)), ex=Math.max(15,Math.min(385,200+dx*1.6+(hashR(i)-.5)*24)), ey=290+hashR(i+7)*60;
+    s+=`<path d="M200 232 C ${200+dx*.5} 260, ${ex-dx*.3} ${ey-30}, ${ex} ${ey}" stroke="#6b4423" stroke-width="${3+hashR(i+3)*3}" fill="none" stroke-linecap="round"/>`; }
+  s+=`<path d="M${200-trunkW/2} 232 C ${200-trunkW/2+3} 190, ${200-trunkW/2.5} 150, ${200-trunkW/3} 120 L ${200+trunkW/3} 120 C ${200+trunkW/2.5} 150, ${200+trunkW/2-3} 190, ${200+trunkW/2} 232 Z" fill="#7a4e2d"/>`;
+  const tips=[];
+  for(let i=0;i<nb;i++){ const a=-Math.PI/2+(i-(nb-1)/2)*(1.9/Math.max(1,nb-1)), L=70+hashR(i+11)*40;
+    const sx=200, sy=125+hashR(i+5)*25, ex=sx+Math.cos(a)*L*1.3, ey=sy+Math.sin(a)*L; tips.push([ex,ey]);
+    s+=`<path d="M${sx} ${sy} Q ${(sx+ex)/2} ${sy-10}, ${ex} ${ey}" stroke="#7a4e2d" stroke-width="${Math.max(3,trunkW/4)}" fill="none" stroke-linecap="round"/>`; }
+  for(let i=0;i<leaves;i++){ const t=tips[i%tips.length]; const x=t[0]+(hashR(i+20)-.5)*70, y=t[1]+(hashR(i+40)-.5)*55;
+    s+=`<circle cx="${x}" cy="${y}" r="${7+hashR(i)*5}" fill="${i%3?'#4f8a3c':'#6aa84f'}" opacity=".85"/>`; }
+  for(let i=0;i<fruit;i++){ const t=tips[i%tips.length]; const x=t[0]+(hashR(i+60)-.5)*60, y=t[1]+(hashR(i+80)-.5)*45;
+    s+=`<circle cx="${x}" cy="${y}" r="5" fill="#7b3f8c" stroke="#fff" stroke-width="1"/>`; }
+  s+=`</svg>`;
+  return s;
+}
+function treeTab(){
+  const sc=scores();
+  let h=`<h2>The tree</h2><p class="small muted">Roots are mindset and values (equity, staff learning). The trunk is proactive practice. Branches are restorative processes. Fruit and leaves are outcomes.</p>`;
+  h+=`<div class="card">${treeSVG(sc)}</div><div class="scoregrid">`;
+  for(const k of ['well','repair','acc','rel','climate','justice','buyin','equity']){ const [l,part,d]=SCORE_INFO[k];
+    h+=`<div class="score"><div class="tiny muted">${part}</div><div class="v">${sc[k]}</div><div><b>${l}</b></div><div class="d muted">${d}</div><div class="meter"><span style="width:${sc[k]}%"></span></div></div>`; }
+  h+=`</div>`;
+  h+=`<div class="card"><h3>Well-being over the year</h3>${spark(G.hist.filter(x=>x.y===G.year).map(x=>x.well))}</div>`;
+  const st=G.st;
+  h+=`<div class="card"><h3>This year's numbers</h3><div class="kv small">
+   <span>Harm handled restoratively</span><b>${st.resolved}</b>
+   <span>Suspensions avoided</span><b>${st.avoided}</b>
+   <span>Suspensions (AP)</span><b>${st.susp}</b>
+   <span>Repeat incidents</span><b>${st.repeats}</b>
+   <span>Agreements kept / broken</span><b>${st.kept} / ${st.broken}</b>
+   <span>Proactive circles</span><b>${st.circles}</b>
+   <span>Staff learning sessions</span><b>${st.trainings}</b>
+   <span>Mandated reports made</span><b>${st.reports}</b>
+   <span>Times the process caused harm</span><b class="${st.backfires?'bad':''}">${st.backfires}</b>
+   <span>Principal's buy-in</span><b>${Math.round(principal().buyin)}</b>
+  </div></div>`;
+  return h;
+}
+function spark(arr){
+  if(arr.length<2) return `<p class="muted small">The line appears after two weeks.</p>`;
+  const w=600,hh=120, n=arr.length; const pts=arr.map((v,i)=>`${(i/(n-1))*(w-20)+10},${hh-10-(v/100)*(hh-20)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><line x1="10" x2="${w-10}" y1="${hh/2}" y2="${hh/2}" stroke="var(--line)" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3"/></svg>`;
+}
+
+/* ----- CHRONICLE TAB ----- */
+function chronText(entries){ return entries.map(e=>`== ${e.title} ==\n`+e.lines.map(l=>'- '+l).join('\n')).join('\n\n'); }
+function chronTab(){
+  let h=`<div class="row"><h2 class="grow">Chronicle</h2>${btn('Copy all',()=>copyText(`The Talking Piece: ${G.school}\n\n`+chronText(G.chron)),'small secondary')}</div>`;
+  for(const e of G.chron.slice().reverse()){
+    h+=`<div class="card"><div class="row"><b class="grow">${esc(e.title)}</b>${btn('Copy',()=>copyText(chronText([e])),'small ghost')}</div><ul class="list small">${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`;
+  }
+  return h;
+}
+function copyText(t){
+  const done=()=>toast('Copied');
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t)); }
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0'; document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove(); if(ok) toast('Copied'); else { UI.modal={kind:'text', title:'Copy this text', text:t}; render(); }
+}
+
+/* ----- MENU TAB ----- */
+function menuTab(){
+  let h=`<h2>Menu</h2><div class="card"><h3>Save</h3><p class="small muted">The game saves automatically after every action. You can also save to a slot.</p>`;
+  for(const k of [1,2,3]){ const m=slotMeta('tp_slot'+k);
+    h+=`<div class="row" style="margin:6px 0"><span class="grow">Slot ${k}: <span class="muted small">${m||'empty'}</span></span>${btn('Save here',()=>{ saveTo('tp_slot'+k); toast('Saved to slot '+k); render(); },'small')}${m?btn('Load',()=>{ loadFrom('tp_slot'+k); },'small'):''}</div>`; }
+  h+=`</div><div class="card"><h3>Back up or move a game</h3><p class="small muted">Safari can clear saved data for sites you haven't visited in a while. Export a code, keep it in Notes, and import it later or on another device.</p>
+   <div class="row">${btn('Export save code',()=>{ UI.modal={kind:'text', title:'Your save code', text:exportCode(), note:'Copy this and keep it in Notes or email it to yourself.'}; render(); })}${btn('Import save code',()=>{UI.modal={kind:'load'};render();})}</div></div>`;
+  h+=`<div class="card row">${btn('Field guide',()=>{UI.modal={kind:'guide'};render();})}${btn('How to play',()=>{UI.modal={kind:'intro'};render();})}${btn('Title screen',()=>{ autosave(); G=null; UI={tab:'week'}; render(); })}</div>`;
+  h+=`<div class="card"><h3>Start over</h3>${btn('Start a new game',()=>{ UI.modal={kind:'confirmNew'}; render(); },'danger')}</div>`;
+  h+=`<p class="tiny muted">The Talking Piece v${VERSION} · Seed ${G.seed}</p>`;
+  return h;
+}
+
+/* ----- MODALS ----- */
+function closeModal(){ UI.modal=null; render(); }
+function modalView(M){
+  let b='';
+  if(M.kind==='intro') b=`<h2>How to play</h2>
+   <p>You're the new restorative practices facilitator at <b>${esc(G?G.school:'a middle school')}</b>. Each turn is one school week, and the year is 36 weeks.</p>
+   <ul class="list">
+    <li><b>Referrals arrive each week.</b> You have about ${G?G.hoursMax:10} hours. Cases you don't take go to the assistant principal, which often means suspension.</li>
+    <li><b>Pre-conference first.</b> Meet each person separately. Listen, check willingness, and watch for safety or power problems.</li>
+    <li><b>Some cases aren't for restorative work.</b> Ongoing bullying with a power imbalance, or any sign of abuse, needs protection and referral, not a face-to-face meeting.</li>
+    <li><b>Run the meeting.</b> Choose questions, when to pause, when to pass the talking piece, and how to respond when someone shuts down or blows up.</li>
+    <li><b>Make agreements, then follow up.</b> Agreements can hold or break.</li>
+    <li><b>Grow the trunk.</b> Check-in circles, communal agreements, and staff learning prevent harm and win buy-in. Take care of your own energy too.</li>
+    <li>If staff buy-in collapses, the principal can shut the program down.</li>
+   </ul>${btn('Begin',closeModal,'primary')}`;
+  else if(M.kind==='debrief'){
+    const S=M.S;
+    b=`<h2>${esc(M.title)}</h2>`;
+    if(S.result && S.result.repair!==undefined) b+=`<div class="row"><span class="chip">Repair ${S.result.repair}</span>${S.result.acc!==undefined?`<span class="chip">Accountability ${S.result.acc}</span>`:''}${S.agreement?`<span class="chip">Agreement made</span>`:''}</div>`;
+    if(S.goods.length) b+=`<h3 class="good">What helped</h3><ul class="list">${S.goods.map(g=>`<li>${esc(g.t)}${g.why?`<br><span class="small muted">${esc(g.why)}</span>`:''}</li>`).join('')}</ul>`;
+    if(S.bads.length) b+=`<h3 class="bad">What hurt</h3><ul class="list">${S.bads.map(g=>`<li>${esc(g.t)}<br><span class="small muted">${esc(g.why)}</span></li>`).join('')}</ul>`;
+    if(!S.goods.length&&!S.bads.length) b+=`<p class="muted">Nothing remarkable either way.</p>`;
+    if(S.agreement) b+=`<h3>Agreement</h3><ul class="list small">${S.agreement.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><p class="small muted">Follow-ups in weeks ${G.week+2} and ${G.week+5}.</p>`;
+    b+=btn('Continue',closeModal,'primary');
+  }
+  else if(M.kind==='weekend'){
+    const s=M.s;
+    b=`<h2>${G.over==='shutdown'?'The program is over':`End of week ${G.over==='yearend'?36:G.week-1}`}</h2><ul class="list">${s.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+    if(G.over==='yearend') b+=btn('See the end-of-year review',()=>{UI.modal={kind:'review'};render();},'primary');
+    else if(G.over==='shutdown') b+=`<p>You can review the chronicle, then start again.</p>`+btn('See the review',()=>{UI.modal={kind:'review'};render();},'primary');
+    else b+=btn(`Start week ${G.week}`,closeModal,'primary');
+  }
+  else if(M.kind==='review'){
+    const sc=scores(); const w=sc.well;
+    const verdict = G.over==='shutdown' ? 'The program was shut down. The work was real, but the adults weren\'t ready to hold it.' :
+      w>=75?'A school becoming a community. People here know how to make things right.':w>=60?'Real roots. The tree is growing, and staff are starting to believe.':w>=45?'A hard, honest year. Some repair, some setbacks. The ground is ready.':'A difficult year. Punishment still runs the building, but you planted seeds.';
+    b=`<h2>${G.over==='shutdown'?'Program review':`End of Year ${G.year}`}</h2><p><b>${esc(verdict)}</b></p>${treeSVG(sc)}<div class="scoregrid">`;
+    for(const k of ['well','repair','acc','rel','climate','justice','buyin','equity']) b+=`<div class="score"><div class="v">${sc[k]}</div><div class="small">${SCORE_INFO[k][0]}</div></div>`;
+    b+=`</div><p class="small">Handled restoratively: <b>${G.st.resolved}</b> · Suspensions avoided: <b>${G.st.avoided}</b> · Suspensions: <b>${G.st.susp}</b> · Repeats: <b>${G.st.repeats}</b> · Agreements kept: <b>${G.st.kept}</b> · Reports made: <b>${G.st.reports}</b></p>`;
+    if(!UI.reviewLogged){ chron(`Year ${G.year} review`, [verdict, `Well-being ${sc.well}. Repair ${sc.repair}, accountability ${sc.acc}, relationships ${sc.rel}, community ${sc.climate}, suspensions-avoided ${sc.justice}, buy-in ${sc.buyin}, equity ${sc.equity}.`]); UI.reviewLogged=true; autosave(); }
+    b+=`<div class="row">${G.over!=='shutdown'?btn(`Begin Year ${G.year+1}`,()=>{ UI.reviewLogged=false; newYear(); UI.modal=null; autosave(); render(); },'primary'):''}
+      ${btn('Copy the chronicle',()=>copyText(`The Talking Piece: ${G.school}\n\n`+chronText(G.chron)))}
+      ${btn('New school',()=>{ UI.reviewLogged=false; G=null; UI={tab:'week'}; render(); })}
+      ${G.over==='shutdown'?btn('Look around first',()=>{ UI.modal=null; UI.tab='tree'; render(); },'ghost'):''}</div>`;
+  }
+  else if(M.kind==='person') b=personModal(M.id)+btn('Close',closeModal,'primary');
+  else if(M.kind==='pickTarget'){
+    const pr=PRACTICES[M.key];
+    b=`<h2>${pr.label}</h2><p class="muted">${pr.desc}</p>`;
+    if(pr.who==='class'){
+      b+=`<h3>Which homeroom?</h3>`;
+      for(const t of teachers()){ const lc=G.lastCircle[t.id], ag=G.classAgree[t.id];
+        const lowB=classIds(t.id).filter(id=>P(id).belong<40).length;
+        b+=btn(`<b>${esc(hrName(t.id))}</b> · grade ${t.hr}<br><span class="small muted">${classIds(t.id).length} students · ${lowB} with low belonging · teacher buy-in ${Math.round(t.buyin)}${lc&&lc.y===G.year?` · last circle week ${lc.w}`:''}${ag&&ag.y===G.year&&ag.until>=G.week?' · agreements active':''}</span>`,()=>{ UI.modal=null; startPractice(M.key,t.id); },'choice');
+      }
+    } else {
+      b+=`<h3>Which teacher?</h3>`;
+      for(const t of teachers()){ const done=t.trained[M.key];
+        b+=btn(`<b>${esc(t.title+' '+t.last)}</b> · ${t.subject}<br><span class="small muted">Buy-in ${Math.round(t.buyin)}${done?' · already done (a refresher still helps)':''}</span>`,()=>{ UI.modal=null; startPractice(M.key,t.id); },'choice');
+      }
+    }
+    b+=btn('Cancel',closeModal,'ghost');
+  }
+  else if(M.kind==='text'){ b=`<h2>${esc(M.title)}</h2>${M.note?`<p class="small muted">${esc(M.note)}</p>`:''}<textarea id="txt" readonly>${esc(M.text)}</textarea><div class="row">${btn('Select all',()=>{ const t=$('#txt'); t.focus(); t.select(); t.setSelectionRange(0,t.value.length); })}${btn('Copy',()=>{ const t=$('#txt'); copyText(t.value); })}${btn('Close',closeModal,'primary')}</div>`; }
+  else if(M.kind==='load'){ b=`<h2>Load a game</h2>`;
+    const slots=['tp_auto','tp_slot1','tp_slot2','tp_slot3'];
+    for(const k of slots){ const m=slotMeta(k); if(m) b+=`<div class="row" style="margin:6px 0"><span class="grow">${k==='tp_auto'?'Autosave':'Slot '+k.slice(-1)}: <span class="small muted">${m}</span></span>${btn('Load',()=>{ UI.modal=null; loadFrom(k); },'small')}</div>`; }
+    b+=`<h3>Import a save code</h3><textarea id="imp" placeholder="Paste your save code here"></textarea><div class="row">${btn('Import',()=>{ const v=$('#imp').value.trim(); if(importCode(v)){ UI.modal=null; UI.tab='week'; autosave(); render(); toast('Game loaded'); } else toast('That code didn\'t work'); },'primary')}${btn('Cancel',closeModal,'ghost')}</div>`; }
+  else if(M.kind==='confirmNew'){ b=`<h2>Start a new game?</h2><p>Your current game stays in the autosave until you take your first action in the new one. Save to a slot first if you want to keep it.</p><div class="row">${btn('Yes, new game',()=>{ G=null; UI={tab:'week'}; render(); },'danger')}${btn('Cancel',closeModal,'ghost')}</div>`; }
+  else if(M.kind==='guide') b=guideHTML()+btn('Close',closeModal,'primary');
+  return `<div class="modal"><div class="sheet">${b}</div></div>`;
+}
+
+function guideHTML(){
+  return `<h2>Field guide</h2>
+  <p class="small muted">A short companion to the game. The practices here are real. The school and everyone in it are fictional.</p>
+  <h3>The tree: what is restorative justice?</h3>
+  <p>Amplify RJ describes restorative justice as more than repairing harm, using a tree:</p>
+  <ul class="list">
+   <li><b>Roots: restorative mindset.</b> Seven core assumptions: ${ROOTS.assumptions.join('; ')}. Values: ${ROOTS.values.join(', ')}.</li>
+   <li><b>Trunk: proactive restorative practices.</b> Self and community care, check-in practices, communal agreements, identity work (socialization, power, and privilege), social and emotional learning, communication for connection, and holding space.</li>
+   <li><b>Branches: restorative justice processes.</b> Restorative conversations, peacemaking circles, and restorative conferences.</li>
+   <li><b>Fruit and leaves: restorative outcomes.</b> Accountability, repairing harm, healing relationships, and healthy community.</li>
+  </ul>
+  <h3>The restorative questions</h3>
+  <p><b>To the person who caused harm:</b> What happened? What were you thinking about at the time? What have you thought about since? Who has been affected by what you did, and how? What do you think you need to do to make things right?</p>
+  <p><b>To the person harmed:</b> What did you think when you realized what had happened? What impact has this had on you and others? What has been the hardest thing for you? What do you think needs to happen to make things right?</p>
+  <p class="small muted">These are the widely used restorative questions associated with the International Institute for Restorative Practices (IIRP).</p>
+  <h3>Three questions behind it all</h3>
+  <p>Howard Zehr frames restorative justice around harms, needs, and obligations: Who has been harmed? What are their needs? Whose obligations are these? It also asks who has a stake in the situation and how they can be involved.</p>
+  <h3>Circles</h3>
+  <p>Peacemaking circles, as taught by Kay Pranis and others, draw on Indigenous traditions. They use a talking piece (only the holder speaks), a centerpiece, guidelines made together, and an opening and closing that mark the space as different. Everyone can pass.</p>
+  <h3>Pre-conferences and voluntariness</h3>
+  <p>Before any meeting, talk with each person separately. Hear their story, explain the process, and ask whether they want to take part. The harmed person can always say no, and you carry their voice in other ways.</p>
+  <h3>When restorative meetings are not the answer</h3>
+  <ul class="list"><li>Ongoing bullying or a big power imbalance: protect first. Make a safety plan and work with each person separately.</li>
+   <li>Any sign of abuse or danger: this is a mandated report. Never promise secrecy.</li>
+   <li>When someone isn't ready, wait. Pushing re-harms.</li></ul>
+  <h3>What backfires</h3>
+  <ul class="list"><li>Forcing an apology</li><li>Rushing or skipping pre-conferences</li><li>Pressuring the harmed person to forgive</li><li>Bringing unequal parties face to face</li><li>Lecturing, threatening, or asking "why"</li></ul>
+  <h3>Affective statements</h3>
+  <p>"I feel ___ when ___ because ___." Simple statements of how behavior affects us are the small, everyday end of restorative practice.</p>
+  <h3>Equity</h3>
+  <p>Subjective referrals ("defiance," "disrespect") often fall hardest on the same students. Identity work helps adults notice how their own socialization shapes who they see as a problem.</p>
+  <p class="tiny muted">The framework is from Amplify RJ's "What is Restorative Justice?" Also drawn from the work of Howard Zehr, the IIRP, and Kay Pranis, and from the Indigenous traditions restorative practice grows from. This is a learning game, not professional training. In real situations, follow your school's policies and your legal duties as a mandated reporter.</p>`;
+}
+
+/* ---------- 10. SAVE / LOAD ---------- */
+function saveTo(key){ try{ localStorage.setItem(key, JSON.stringify(G)); return true; }catch(e){ toast('Could not save: storage is full or blocked'); return false; } }
+function autosave(){ if(G) saveTo('tp_auto'); }
+function slotMeta(key){ const s=localStorage.getItem(key); if(!s) return ''; try{ const g=JSON.parse(s); return `${esc(g.school)} · Year ${g.year}, Week ${g.week}`; }catch(e){ return ''; } }
+function migrate(g){ g.later=g.later||[]; g.classAgree=g.classAgree||{}; g.lastCircle=g.lastCircle||{}; return g; }
+function loadFrom(key){ const s=localStorage.getItem(key); if(!s){ toast('Nothing saved there'); return; }
+  try{ G=migrate(JSON.parse(s)); UI={tab:'week'}; render(); toast('Loaded'); }catch(e){ toast('That save is damaged'); } }
+function exportCode(){ return 'TP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(G)))); }
+function importCode(code){
+  try{ code=code.replace(/\s+/g,''); if(code.startsWith('TP1:')) code=code.slice(4);
+    const g=JSON.parse(decodeURIComponent(escape(atob(code)))); if(!g.ppl||!g.sIds) return false; G=migrate(g); UI={tab:'week'}; return true; }catch(e){ return false; }
+}
+
+/* ---------- BOOT ---------- */
+window.addEventListener('error', e=>{ try{ console.error(e.message); }catch(_){} });
+render();
+</script>
+</body>
+</html>
