@@ -102,6 +102,89 @@ input[type=text]{width:100%;min-height:var(--tap);border-radius:12px;border:1px 
 hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 .spark{width:100%;height:120px}
 .hint{border-left:4px solid var(--warn);padding-left:10px}
+
+/* ---------- v2 visual layer ---------- */
+body{background:radial-gradient(1200px 600px at 50% -200px, rgba(200,129,63,.10), transparent 70%), var(--bg)}
+.av{display:block;flex:0 0 auto;border-radius:50%}
+.title{font-size:2.6rem;letter-spacing:.5px;margin-top:10px}
+.ring{position:relative;width:min(380px,86vw);height:min(380px,86vw);margin:0 auto 18px}
+.ringseat{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(60,40,20,.2))}
+.ring::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle, #f3e3c6 0%, #e9d5b2 60%, transparent 61%);}
+.ring .fire{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font-size:2.4rem;animation:flicker 2.2s ease-in-out infinite}
+.orbit{position:absolute;inset:0;animation:spin 14s linear infinite}
+.orbiter{position:absolute;left:50%;top:12%;transform:translate(-50%,-50%) rotate(20deg);width:40px;height:40px}
+.feather{width:100%;height:100%;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flicker{0%,100%{transform:translate(-50%,-55%) scale(1)}50%{transform:translate(-50%,-58%) scale(1.08)}}
+.topbar{backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);background:color-mix(in srgb, var(--bg) 85%, transparent)}
+.hero{border-radius:20px;padding:16px 18px;margin:14px 0;color:#fff;box-shadow:0 8px 24px rgba(60,40,20,.18);position:relative;overflow:hidden}
+.hero.season-fall{background:linear-gradient(135deg,#b4532a,#d98b3a 60%,#e8b45a)}
+.hero.season-winter{background:linear-gradient(135deg,#2d4f74,#4a7aa8 60%,#8fb3d1)}
+.hero.season-spring{background:linear-gradient(135deg,#2f6f4f,#4f9a62 60%,#9cc97a)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:.75rem;opacity:.85;font-weight:700}
+.bigweek{font-family:Georgia,serif;font-size:2.4rem;font-weight:700;line-height:1.05}
+.tokens{display:flex;gap:2px;margin:6px 0 4px;flex-wrap:wrap}
+.tok{width:24px;height:24px;display:inline-block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.tok.spent{opacity:.22;filter:grayscale(1)}
+.energy{height:6px;max-width:240px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.energy span{display:block;height:100%;background:#fff}
+.treebtn{background:rgba(255,255,255,.92)!important;color:var(--ink)!important;border-radius:16px;padding:6px 8px;min-width:120px;box-shadow:none}
+.minitree{width:120px}
+.minitree svg{max-width:120px!important}
+.yearstrip{display:flex;gap:3px;margin:12px 0 8px}
+.yearstrip i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+.yearstrip i.past{background:rgba(255,255,255,.7)}
+.yearstrip i.now{background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.15);transform:scaleY(1.6)}
+.fruitrow{display:flex;gap:8px;flex-wrap:wrap}
+.fruit{flex:1 1 90px;background:rgba(255,255,255,.16);border-radius:12px;padding:6px 10px;line-height:1.2}
+.fruit b{font-size:1.25rem;font-family:Georgia,serif}
+.modal .fruit{background:var(--paper);border:1px solid var(--line)}
+.delta{font-size:.72rem;font-weight:700;margin-left:4px;padding:1px 5px;border-radius:8px}
+.delta.up{background:rgba(46,125,79,.85);color:#fff}.delta.down{background:rgba(178,59,59,.85);color:#fff}
+h2.sect{margin-top:22px}
+.event{display:flex;gap:10px;align-items:flex-start}
+.evicon{font-size:1.4rem}
+.slip{display:block;width:100%;padding:0;overflow:hidden;margin:12px 0;border-radius:16px;background:var(--paper);text-align:left}
+.slipband{color:#fff;padding:8px 14px;display:flex;align-items:center;gap:8px;position:relative}
+.slipicon{font-size:1.3rem}
+.stamp{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:1px;border:2px solid rgba(255,255,255,.85);border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
+.stamp.urgent{background:#fff;color:#b23b3b;animation:wobble 1.6s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(2deg)}}
+.slipbody{padding:10px 14px 12px;background:repeating-linear-gradient(transparent 0 27px, rgba(47,111,106,.07) 27px 28px)}
+.slip.prog .slipbody{box-shadow:inset 5px 0 0 var(--accent2)}
+.pair{display:flex;align-items:center;gap:8px;margin:4px 0}
+.pair .arrow{font-size:1.3rem;color:var(--muted)}
+.pairnames{margin-left:6px;line-height:1.3}
+.open{margin-top:8px;font-weight:700;color:var(--accent2)}
+.picon{font-size:1.35rem;margin-right:6px;vertical-align:-2px}
+.stage{width:100%;max-width:680px;display:block;margin:4px auto 6px}
+.stage .rug{fill:#ead8b8;opacity:.6}
+.stage .rug-line{stroke:#c9ad7f;stroke-dasharray:6 6;stroke-width:2}
+.stage .seatname{font-size:13px;font-weight:700;fill:var(--ink)}
+.stage .seatmood{font-size:11px;fill:var(--muted)}
+.stage .mood-angry,.stage .mood-down{fill:var(--bad)} .stage .mood-good{fill:var(--good)}
+.stage .pulse{fill:none;stroke:var(--accent2);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.25)}}
+.stage .holdpiece{animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.2)}}
+.transcript{background:var(--paper);max-height:46vh}
+.msg{display:flex;gap:8px;align-items:flex-end;margin:10px 0}
+.msg .bubble{background:var(--chip);border-radius:16px 16px 16px 4px;padding:8px 12px;max-width:80%}
+.msg.you{justify-content:flex-end}
+.msg.you .bubble{background:var(--accent);color:#fff;border-radius:16px 16px 4px 16px}
+.new{animation:rise .35s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.line.narr{text-align:center;padding:4px 20px}
+.line.sys{text-align:center}
+.choices{margin-top:10px}
+.ichoice{display:flex!important;gap:10px;align-items:flex-start}
+.cicon{font-size:1.25rem;line-height:1.3;flex:0 0 auto}
+.choice.on{border-color:var(--accent2);background:color-mix(in srgb, var(--accent2) 12%, var(--paper))}
+.journal{list-style:none;padding:0;margin:10px 0}
+.journal li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.person{display:block}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
 <body>
@@ -253,7 +336,7 @@ const PRACTICES = {
 };
 
 /* ---------- 3. WORLD GENERATION ---------- */
-const P = id => G.ppl[id];
+const P = id => G ? G.ppl[id] : undefined;
 const isStaff = id => P(id) && P(id).kind === 'staff';
 function nm(id){ const p=P(id); if(!p) return '?'; return p.kind==='staff' ? p.title+' '+p.last : p.first; }
 function full(id){ const p=P(id); return p.kind==='staff' ? p.title+' '+p.first+' '+p.last : p.first+' '+p.last; }
@@ -912,7 +995,7 @@ function crisisChoices(S){
     ch.push({label:`Ignore it and keep going.`, act:()=>{ S.parts.forEach(q=>{ if(q!==p) bump(q,-10,-4); }); bad(S,'You kept going while someone was flooded. Everyone in the room felt less safe.', PRINCIPLES.frame); S.crisis=null; }});
   } else {
     ch.push({label:`Give silence. Wait with them.`, act:()=>{ say(S,null,'You let the silence sit. Ten seconds. Twenty.'); bump(p,15, P(p.id).traits.voice>=5?16:8); say(S,p.id, P(p.id).traits.voice>=5?'...Nobody ever waits for me to talk.':'...Okay.'); good(S,'You used silence instead of pushing.', PRINCIPLES.silence); S.crisis=null; }});
-    ch.push({label:`Pass the talking piece to someone else, and say you'll come back to them.`, act:()=>{ say(S,'you','I\'m going to pass the piece around, and we\'ll come back to you when you\'re ready.'); bump(p,14,6); good(S,'You took the spotlight off someone who was shutting down.', PRINCIPLES.selfdet); S.crisis=null; }});
+    if(S.parts.length>1) ch.push({label:`Pass the talking piece to someone else, and say you'll come back to them.`, act:()=>{ say(S,'you','I\'m going to pass the piece around, and we\'ll come back to you when you\'re ready.'); bump(p,14,6); good(S,'You took the spotlight off someone who was shutting down.', PRINCIPLES.selfdet); S.crisis=null; }});
     ch.push({label:`Press: "I need you to answer the question."`, act:()=>{ say(S,'you','I need you to answer the question.'); bump(p,-6,-20); bad(S,'You pressed someone who had shut down.', PRINCIPLES.shame); say(S,null,`${p.label} shrugs.`); S.crisis=null; }});
   }
   return ch;
@@ -1256,6 +1339,133 @@ function followUp(aid){
   toast(ok?'On track':'A bit rocky. Glad you checked.'); render();
 }
 
+/* ---------- VISUALS: avatars, the circle stage, icons ---------- */
+// Avatars are a pure function of a person's id and name, so they never touch the game RNG or the save file.
+function hstr(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; }
+const SKIN=['#f7d9bf','#efc6a1','#e0ac80','#cf9466','#b7774b','#9a5f39','#7c4a2a','#5c351d'];
+const HAIRC=['#1c1411','#2e1d14','#4a2e1b','#6e4423','#9a6634','#c99a55','#e3c27a','#7a7a80','#3a2a4a','#8b2d1f'];
+const SHIRT=['#2f6f6a','#a0522d','#5b6bb5','#b0466b','#d08a2e','#4f8a3c','#7b5ea7','#3c8dbc','#c0504d','#2d4059','#e07a5f','#81b29a'];
+function avatarParts(key, older){
+  const h=hstr(key); const b=n=>(h>>>n)&255;
+  return {skin:SKIN[b(0)%SKIN.length], hair:older&&b(3)%3===0?'#9a9aa0':HAIRC[b(8)%HAIRC.length]==='#7a7a80'&&!older?'#2e1d14':HAIRC[b(8)%HAIRC.length], style:b(16)%8, shirt:SHIRT[b(24)%SHIRT.length],
+    glasses:(b(5)%(older?3:6))===0, freckles:b(11)%9===0, earring:b(13)%7===0, bg:SHIRT[(b(20)+3)%SHIRT.length]};
+}
+function moodOf(p){ // p: a scene participant {calm, open} or undefined
+  if(!p) return 'neutral';
+  if(p.calm<25) return P(p.id)&&P(p.id).traits&&P(p.id).traits.anger>=6 ? 'angry' : 'down';
+  if(p.calm<45) return 'tense'; if(p.open>=60) return 'good'; return 'neutral';
+}
+function avatar(id, size, mood, opts){
+  opts=opts||{};
+  const fam = typeof id==='string' && id.startsWith('fam:');
+  const pid = fam ? id.slice(4) : id;
+  const person = P(pid);
+  const key = fam ? 'fam'+pid+(person?person.fam.name:'') : id==='you' ? 'you-facilitator' : pid+(person?person.first+person.last:'');
+  const older = fam || id==='you' || (person && person.kind==='staff');
+  const a=avatarParts(key, older); mood=mood||'neutral';
+  const hair=a.hair, s=a.skin;
+  let back='', front='';
+  switch(a.style){
+    case 0: front=`<path d="M15 27c0-12 8-18 17-18s17 6 17 18c-3-6-9-9-17-9s-14 3-17 9z" fill="${hair}"/>`; break;            // short
+    case 1: front=[[18,22,7],[25,15,8],[34,13,8],[43,16,8],[47,24,6],[21,15,6]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hair}"/>`).join(''); break; // curly
+    case 2: back=`<path d="M13 30c0-14 8-21 19-21s19 7 19 21v22H13z" fill="${hair}"/>`; front=`<path d="M15 27c1-11 8-16 17-16s16 5 17 16c-5-5-11-7-17-7s-12 2-17 7z" fill="${hair}"/>`; break; // long
+    case 3: front=`<circle cx="32" cy="8" r="7" fill="${hair}"/><path d="M15 27c0-12 8-17 17-17s17 5 17 17c-4-5-10-8-17-8s-13 3-17 8z" fill="${hair}"/>`; break; // bun
+    case 4: front=`<path d="M16 26c0-10 7-16 16-16s16 6 16 16c-4-4-10-6-16-6s-12 2-16 6z" fill="${hair}" opacity=".55"/>`; break; // buzz
+    case 5: back=`<g stroke="${hair}" stroke-width="4" stroke-linecap="round"><path d="M16 26v22"/><path d="M21 28v24"/><path d="M43 28v24"/><path d="M48 26v22"/></g>`; front=`<path d="M15 27c0-12 8-18 17-18s17 6 17 18c-4-5-10-8-17-8s-13 3-17 8z" fill="${hair}"/>`; break; // braids/locs
+    case 6: front=`<circle cx="15" cy="15" r="8" fill="${hair}"/><circle cx="49" cy="15" r="8" fill="${hair}"/><path d="M16 26c0-10 7-15 16-15s16 5 16 15c-4-4-10-6-16-6s-12 2-16 6z" fill="${hair}"/>`; break; // puffs
+    default: front=`<path d="M14 30c-1-14 8-21 18-21 11 0 19 7 18 18-6-1-12-5-15-10-4 6-12 11-21 13z" fill="${hair}"/>`; // swept
+  }
+  const eyeY=30, browY={good:23,neutral:23,tense:22,angry:24,down:22}[mood];
+  const brow = mood==='angry' ? `<path d="M22 ${browY-2}l7 3M42 ${browY-2}l-7 3" stroke="${hair}" stroke-width="2.2" stroke-linecap="round"/>`
+             : mood==='down' || mood==='tense' ? `<path d="M22 ${browY+1}l7-2M42 ${browY+1}l-7-2" stroke="${hair}" stroke-width="2" stroke-linecap="round"/>`
+             : `<path d="M22 ${browY}q3.5-2 7 0M35 ${browY}q3.5-2 7 0" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const eyes = mood==='down' ? `<path d="M23 ${eyeY+1}q2.5 2 5 0M36 ${eyeY+1}q2.5 2 5 0" stroke="#2a1d18" stroke-width="2" fill="none" stroke-linecap="round"/>`
+             : `<circle cx="25.5" cy="${eyeY}" r="2.2" fill="#2a1d18"/><circle cx="38.5" cy="${eyeY}" r="2.2" fill="#2a1d18"/>`;
+  const mouth = {good:`<path d="M25 38q7 7 14 0" stroke="#7a2e22" stroke-width="2.4" fill="#fff" stroke-linecap="round"/>`,
+    neutral:`<path d="M26 39q6 2.5 12 0" stroke="#7a2e22" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    tense:`<path d="M26 40h12" stroke="#7a2e22" stroke-width="2.2" stroke-linecap="round"/>`,
+    angry:`<path d="M25 42q7-6 14 0" stroke="#7a2e22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    down:`<path d="M27 41q5-3 10 0" stroke="#7a2e22" stroke-width="2" fill="none" stroke-linecap="round"/>`}[mood];
+  const glasses = a.glasses ? `<g stroke="#2a1d18" stroke-width="1.6" fill="none"><circle cx="25.5" cy="${eyeY}" r="5"/><circle cx="38.5" cy="${eyeY}" r="5"/><path d="M30.5 ${eyeY}h3"/></g>` : '';
+  const freck = a.freckles ? `<g fill="#a86a4a" opacity=".6"><circle cx="21" cy="35" r=".9"/><circle cx="23.5" cy="36.5" r=".9"/><circle cx="43" cy="35" r=".9"/><circle cx="40.5" cy="36.5" r=".9"/></g>`:'';
+  const cheeks = mood==='good' ? `<circle cx="20" cy="36" r="3" fill="#e57373" opacity=".25"/><circle cx="44" cy="36" r="3" fill="#e57373" opacity=".25"/>`:'';
+  const hood = mood==='down' && !older ? `<path d="M10 62c0-30 9-50 22-50s22 20 22 50" fill="${a.shirt}" opacity=".9"/>` : '';
+  const lanyard = person && person.kind==='staff' ? `<path d="M26 50l6 9 6-9" stroke="#2f6f6a" stroke-width="1.6" fill="none"/><rect x="29" y="58" width="6" height="5" rx="1" fill="#fff"/>` : '';
+  const ring = opts.ring ? `<circle cx="32" cy="32" r="30.5" fill="none" stroke="${opts.ring}" stroke-width="3"/>` : '';
+  return `<svg class="av ${opts.cls||''}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+   <defs><clipPath id="cp${size}"><circle cx="32" cy="32" r="32"/></clipPath></defs>
+   <g clip-path="url(#cp${size})"><rect width="64" height="64" fill="${a.bg}" opacity=".28"/>${hood}${back}
+   <path d="M8 66c2-12 12-18 24-18s22 6 24 18z" fill="${a.shirt}"/>${lanyard}
+   <rect x="27" y="40" width="10" height="10" rx="3" fill="${s}"/>
+   <ellipse cx="32" cy="30" rx="15" ry="16" fill="${s}"/>
+   ${a.earring?`<circle cx="17.5" cy="36" r="1.6" fill="#f2c94c"/>`:''}
+   ${front}${brow}${eyes}${glasses}${freck}${cheeks}${mouth}</g>${ring}</svg>`;
+}
+const FEATHER = `<svg class="feather" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34C12 20 20 9 34 5c-2 12-10 22-24 28z" fill="#c8813f"/><path d="M8 34C16 24 24 15 33 6" stroke="#6b3b17" stroke-width="1.6" fill="none"/><path d="M14 27l-4-2M18 22l-5-2M22 17l-5-2M26 13l-4-2" stroke="#fff" stroke-width="1" opacity=".6"/></svg>`;
+
+const CASE_LOOK = {
+  fight:{icon:'🥊',col:'#c0392b'}, theft:{icon:'👜',col:'#8e5a2b'}, groupchat:{icon:'📱',col:'#6c4bb6'}, cursing:{icon:'💢',col:'#d35400'},
+  vandalism:{icon:'🎨',col:'#16a085'}, exclusion:{icon:'🚪',col:'#2c7fb8'}, rumour:{icon:'🗣️',col:'#b03a7a'}, defiance:{icon:'⚖️',col:'#6d7b8d'}
+};
+const PRACTICE_ICON = {checkin:'⭕', agree:'📜', connect:'💬', identity:'🪞', staffcare:'☕', selfcare:'🌿'};
+const PROC_ICON = {conv:'🗨️', conf:'🤝', formal:'👪', circle:'⭕', teacher:'🍎', refer:'🛟'};
+function choiceIcon(c){
+  const t=(c.tag||'')+' '+c.label;
+  if(/^✓ /.test(c.label)) return '✅'; if(/^\+ /.test(c.label)) return '➕';
+  if(/Silence|silence|Pause|Wait/.test(t)) return '🤫';
+  if(/talking piece|Piece|Circle|circle|Round/.test(t)) return '🪶';
+  if(/Reflect|Listen/.test(t)) return '👂';
+  if(/Roots|strengths|truths/.test(t)) return '🌱';
+  if(/break/.test(t)) return '🚶';
+  if(/agreement|Agreement/.test(t)) return '🤝';
+  if(/Stop|safety|report|Report/.test(t)) return '🛑';
+  if(/Question|Ask|ask/.test(t)) return '💬';
+  if(/Move|Thank|Finish|See how|Close|close|Wrap|Continue|signs/.test(t)) return '➡️';
+  return '💭';
+}
+const MONTHS=['September','October','November','December','January','February','March','April','May','June'];
+function monthOf(w){ return MONTHS[Math.min(9,Math.floor((w-1)*10/36))]; }
+function seasonOf(w){ const m=Math.floor((w-1)*10/36); return m<3?'fall':m<6?'winter':'spring'; }
+
+// The circle stage shown at the top of every scene.
+function stageSeats(S){
+  if(S.parts && S.parts.length) return S.parts.map(p=>({id:p.id,label:p.label||nm(p.id),p}));
+  if(S.ids) return S.ids.slice(0,9).map(id=>({id,label:nm(id)}));
+  return [];
+}
+function lastSpeaker(S){ for(let i=S.lines.length-1;i>=0;i--){ const l=S.lines[i]; if(l.who && l.cls!=='narr' && l.cls!=='sys') return l.who; } return null; }
+function stageSVG(S){
+  const seats=stageSeats(S); if(!seats.length) return '';
+  const all=[{id:'you',label:'You'}].concat(seats);
+  const n=all.length, W=640, H=n>5?300:n>3?250:200, cx=W/2, cy=n>3?H/2+6:H/2+14, rx=n>5?250:200, ry=n>5?100:n>3?72:56;
+  const speaker=lastSpeaker(S); const holder = S.holder || (speaker&&speaker!=='you'?speaker:null);
+  let s=`<svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="Who is in the circle">`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*0.62}" ry="${ry*0.55}" class="rug"/>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*0.62}" ry="${ry*0.55}" fill="none" class="rug-line"/>`;
+  // centrepiece
+  s+=`<g transform="translate(${cx-18},${cy-20})"><circle cx="18" cy="22" r="16" fill="#e9dcc6" stroke="#b9a582"/><path d="M18 8c4 6 6 10 0 16-6-6-4-10 0-16z" fill="#e8a33d"/><path d="M18 12c2 4 3 6 0 10-3-4-2-6 0-10z" fill="#fbe38e"/><rect x="15" y="22" width="6" height="8" rx="1" fill="#f6efe3"/></g>`;
+  all.forEach((seat,i)=>{
+    const a = Math.PI/2 + i/n*Math.PI*2; // "you" sits at the bottom
+    const x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+    const sz=n>6?54:62; const isSpk = seat.id===speaker; const isHold = seat.id===holder;
+    const mood = seat.id==='you' ? 'good' : moodOf(seat.p);
+    s+=`<g class="seat${isSpk?' speaking':''}" transform="translate(${x-sz/2},${y-sz/2})">`;
+    if(isSpk) s+=`<circle cx="${sz/2}" cy="${sz/2}" r="${sz/2+6}" class="pulse"/>`;
+    s+=avatar(seat.id, sz, mood, {ring: seat.id==='you'?'var(--accent)':null});
+    if(isHold) s+=`<g class="holdpiece" transform="translate(${sz-14},-10)"><circle cx="13" cy="13" r="14" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/><g transform="translate(2,2) scale(.55)"><path d="M8 34C12 20 20 9 34 5c-2 12-10 22-24 28z" fill="#c8813f"/><path d="M8 34C16 24 24 15 33 6" stroke="#6b3b17" stroke-width="2" fill="none"/></g></g>`;
+    s+=`<text x="${sz/2}" y="${sz+15}" text-anchor="middle" class="seatname">${esc(seat.label.length>18?seat.label.split(' (')[0]:seat.label)}</text>`;
+    if(seat.p) s+=`<text x="${sz/2}" y="${sz+28}" text-anchor="middle" class="seatmood mood-${mood}">${esc(sceneMood(seat.p))}</text>`;
+    s+=`</g>`;
+  });
+  return s+`</svg>`;
+}
+// Small helpers for the hub
+function deltas(){ const h=G.hist.filter(x=>x.y===G.year); if(h.length<2) return null; const a=h[h.length-1], b=h[h.length-2]; const d={}; for(const k in a) if(typeof a[k]==='number') d[k]=a[k]-b[k]; return d; }
+function deltaTag(v){ if(!v) return ''; return `<span class="delta ${v>0?'up':'down'}">${v>0?'▲':'▼'}${Math.abs(v)}</span>`; }
+function yearStrip(){
+  let s='<div class="yearstrip">'; for(let w=1;w<=36;w++){ s+=`<i class="${seasonOf(w)} ${w<G.week?'past':w===G.week?'now':''}"></i>`; } return s+'</div>';
+}
+
 /* ---------- 9. UI ---------- */
 let HANDLERS=[];
 function btn(label, fn, cls, dis, extra){ const i=HANDLERS.push(fn)-1; return `<button data-h="${i}" class="${cls||''}" ${dis?'disabled':''} ${extra||''}>${label}</button>`; }
@@ -1274,7 +1484,7 @@ function render(){
   const app=$('#app');
   let h='';
   if(!G){ h=titleScreen(); }
-  else if(UI.scene){ h=sceneView(UI.scene); }
+  else if(UI.scene){ try{ h=sceneView(UI.scene); }catch(err){ console.error(err); h=`<div class="wrap"><div class="card"><h2>Something went wrong</h2><p class="small muted">${esc(err.message)}</p>${btn('Back to the week',()=>{UI.scene=null;render();},'primary')}</div></div>`; } }
   else {
     h = topbar() + `<div class="wrap">` + ({week:weekTab, people:peopleTab, tree:treeTab, chron:chronTab, menu:menuTab}[UI.tab]||weekTab)() + `</div>` + tabsBar();
   }
@@ -1289,7 +1499,8 @@ function titleScreen(){
   const auto=localStorage.getItem('tp_auto'); let meta='';
   if(auto){ try{ const g=JSON.parse(auto); meta=`${esc(g.school)} · Year ${g.year}, Week ${g.week}`; }catch(e){} }
   UI.newDiff = UI.newDiff || 'standard';
-  return `<div class="wrap"><div class="title-hero">${HERO_SVG}<h1>The Talking Piece</h1>
+  const ring=Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2-Math.PI/2; return `<div class="ringseat" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%">${avatar('demo'+i+'x',46,i%3?'good':'neutral')}</div>`;}).join('');
+  return `<div class="wrap"><div class="title-hero"><div class="ring">${ring}<div class="orbit"><div class="orbiter">${FEATHER}</div></div><div class="fire">🔥</div></div><h1 class="title">The Talking Piece</h1>
   <p class="muted">A year as a restorative practices facilitator at a middle school.<br>Repair harm. Build trust. Keep the circle going.</p></div>
   ${auto?`<div class="card"><h3>Continue</h3><p class="muted small">${meta}</p>${btn('Continue',()=>{ loadFrom('tp_auto'); },'primary')}</div>`:''}
   <div class="card"><h3>New school year</h3>
@@ -1308,8 +1519,8 @@ function keepName(){ const i=$('#schoolName'); if(i) _keptName=i.value; setTimeo
 function hoursDots(){ let s=''; const max=Math.max(G.hoursMax,Math.ceil(G.hours)); for(let i=0;i<max;i++) s+=`<i class="${i<Math.floor(G.hours)?'':'used'}"></i>`; return s; }
 function topbar(){
   const sc=scores();
-  return `<div class="topbar"><div class="inner"><span class="brand">${esc(G.school)}</span>
-   <span class="chip">Year ${G.year} · Week ${G.week}/36</span>
+  return `<div class="topbar season-${seasonOf(G.week)}"><div class="inner"><span class="brand">${esc(G.school)}</span>
+   <span class="chip">${monthOf(G.week)} · Week ${G.week}/36</span>
    <span class="hours" title="hours left">${hoursDots()}</span><span class="small"><b>${G.hours}</b> h left</span>
    <span class="chip ${G.energy<30?'bad':G.energy<55?'warn':'good'}">Energy ${Math.round(G.energy)}</span>
    <span class="chip">Well-being <b>${sc.well}</b></span></div></div>`;
@@ -1325,33 +1536,42 @@ function weekTab(){
   if(G.over==='shutdown') return `<div class="card hint"><h2>The program has been shut down</h2><p>Discipline is back in the AP's office. You can explore the people, the tree, and the chronicle, then start again.</p><div class="row">${btn('Review',()=>{UI.modal={kind:'review'};render();},'primary')}${btn('New school',()=>{ G=null; UI={tab:'week'}; render(); })}</div></div>`;
   if(UI.view && UI.view.case) return caseView(caseById(UI.view.case));
   let h='';
-  if(G.weekEvent) h+=`<div class="card hint"><b>This week:</b> ${esc(G.weekEvent)}</div>`;
+  const sc=scores(), d=deltas()||{};
+  h+=`<div class="hero season-${seasonOf(G.week)}"><div class="row"><div class="grow"><div class="eyebrow">Year ${G.year} · ${monthOf(G.week)}</div><div class="bigweek">Week ${G.week}</div>
+     <div class="small">${G.hours} hours · energy ${Math.round(G.energy)}</div><div class="tokens">${Array.from({length:Math.max(G.hoursMax,Math.ceil(G.hours))},(_,i)=>`<span class="tok ${i<Math.floor(G.hours)?'':'spent'}">${FEATHER}</span>`).join('')}</div>
+     <div class="energy"><span style="width:${G.energy}%"></span></div></div>
+     ${btn(`<div class="minitree">${treeSVG(sc)}</div><div class="tiny" style="text-align:center">Well-being <b>${sc.well}</b> ${deltaTag(d.well)}</div>`,()=>go('tree'),'ghost treebtn')}</div>
+     ${yearStrip()}
+     <div class="fruitrow">${['repair','acc','rel','climate','buyin'].map(k=>`<span class="fruit"><b>${sc[k]}</b>${deltaTag(d[k])}<br><span class="tiny">${SCORE_INFO[k][0]}</span></span>`).join('')}</div></div>`;
+  if(G.weekEvent) h+=`<div class="card hint event"><span class="evicon">📣</span> ${esc(G.weekEvent)}</div>`;
   const oc=openCases();
-  h+=`<h2>Referrals <span class="muted small">(${oc.length})</span></h2>`;
+  h+=`<h2 class="sect">📥 Referrals <span class="muted small">(${oc.length})</span></h2>`;
   if(!oc.length) h+=`<p class="muted">No open referrals. Use your time for proactive practices.</p>`;
   for(const c of oc){
     const pre=[c.pre.H?`<span class="chip good">Pre: ${esc(nm(c.H))} ✓</span>`:'', c.pre.R?`<span class="chip good">Pre: ${esc(nm(c.R))} ✓</span>`:''].join('');
     const warn=(c.notes||[]).some(n=>n.startsWith('⚠'))?'<span class="chip bad">⚠ safety concern</span>':'';
-    h+=`<div class="card casecard ${c.status==='prog'?'prog':''}">
-      <div class="row"><b class="grow">${CASES[c.type].label}${c.prev?' <span class="chip warn">repeat</span>':''}</b>
-       <span class="chip">${c.status==='new'?'New':c.carry?'Goes to AP this Friday':'In progress'}</span></div>
+    const L=CASE_LOOK[c.type];
+    h+=btn(`<div class="slipband" style="background:${L.col}"><span class="slipicon">${L.icon}</span><b>${CASES[c.type].label}</b>${c.prev?' <span class="chip">repeat</span>':''}
+       <span class="stamp ${c.carry?'urgent':''}">${c.status==='new'?'NEW':c.carry?'AP FRIDAY':'IN PROGRESS'}</span></div>
+      <div class="slipbody"><div class="pair">${avatar(c.R,52,'tense')}<div class="arrow">→</div>${avatar(c.H,52,isStaff(c.H)?'neutral':'down')}
+        <div class="pairnames"><b>${esc(nm(c.R))}</b> <span class="muted tiny">responsible</span><br><b>${esc(nm(c.H))}</b> <span class="muted tiny">harmed</span></div></div>
       <p>${esc(caseText(c))}</p>
-      <div>${pre}${warn}<span class="chip">Referred by ${esc(nm(c.ref))}</span></div><p></p>
-      ${btn('Open case →',()=>{ UI.view={case:c.id}; UI.scrollTop=true; render(); },'secondary')}</div>`;
+      <div>${pre}${warn}<span class="chip">Referred by ${esc(nm(c.ref))}</span></div><div class="open">Open case →</div></div>`,
+      ()=>{ UI.view={case:c.id}; UI.scrollTop=true; render(); },'slip '+(c.status==='prog'?'prog':''));
   }
   const done=G.cases.filter(c=>c.y===G.year&&c.w<=G.week&&(c.status==='done'||c.status==='referred')&&c.doneW===undefined);
   // follow-ups
   const ags=G.agreements.filter(a=>a.status==='active');
   if(ags.length){
-    h+=`<h2>Agreements to follow up</h2><p class="small muted">Checking in (0.5 h) makes agreements more likely to hold.</p>`;
+    h+=`<h2 class="sect">🤝 Agreements to follow up</h2><p class="small muted">Checking in (0.5 h) makes agreements more likely to hold.</p>`;
     for(const a of ags){ const nx=a.checks[0];
-      h+=`<div class="card"><div class="row"><div class="grow"><b>${esc(nm(a.R))} &amp; ${esc(nm(a.H))}</b> <span class="muted small">· ${CASES[a.type].label} · made week ${a.made.w}</span><br>
+      h+=`<div class="card"><div class="row"><div class="pair small">${avatar(a.R,40,'neutral')}${avatar(a.H,40,'neutral')}</div><div class="grow"><b>${esc(nm(a.R))} &amp; ${esc(nm(a.H))}</b> <span class="muted small">· ${CASES[a.type].label} · made week ${a.made.w}</span><br>
        <span class="small">${a.items.map(esc).join(' · ')}</span><br><span class="tiny muted">Next check: week ${nx?nx.w:'-'}${a.fu?' · you checked in this week ✓':''}</span></div>
        ${btn('Check in · 0.5 h',()=>followUp(a.id),'small',a.fu>0||!canSpend(0.5))}</div></div>`; }
   }
-  h+=`<h2>Proactive practices</h2><p class="small muted">The trunk of the tree. These build community before harm happens.</p><div class="people">`;
+  h+=`<h2 class="sect">🌳 Proactive practices</h2><p class="small muted">The trunk of the tree. These build community before harm happens.</p><div class="people">`;
   for(const k in PRACTICES){ const p=PRACTICES[k];
-    h+=btn(`<b>${p.label}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`, ()=>{
+    h+=btn(`<span class="picon">${PRACTICE_ICON[k]}</span><b>${p.label}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`, ()=>{
       if(p.who==='class'||p.who==='teacher'){ UI.modal={kind:'pickTarget', key:k}; render(); } else startPractice(k);
     }, 'person', !canSpend(p.cost)); }
   h+=`</div><p></p>`;
@@ -1366,7 +1586,7 @@ function caseView(c){
   if(!c){ UI.view=null; return weekTab(); }
   const T=CASES[c.type], R=nm(c.R), H=nm(c.H);
   let h=btn('← Back to the week',()=>{UI.view=null;render();},'ghost small');
-  h+=`<div class="card casecard"><h2>${T.label}</h2><p>${esc(caseText(c))}</p>
+  h+=`<div class="card casecard" style="border-left-color:${CASE_LOOK[c.type].col}"><h2>${CASE_LOOK[c.type].icon} ${T.label}</h2><div class="pair">${avatar(c.R,64,'tense')}<div class="arrow">→</div>${avatar(c.H,64,isStaff(c.H)?'neutral':'down')}</div><p>${esc(caseText(c))}</p>
    <div class="row">${btn(`<b>${esc(full(c.R))}</b><br><span class="small muted">responsible</span>`,()=>{UI.modal={kind:'person',id:c.R};render();},'small')}
    ${btn(`<b>${esc(full(c.H))}</b><br><span class="small muted">harmed</span>`,()=>{UI.modal={kind:'person',id:c.H};render();},'small')}</div>
    <p class="small muted">Referred by ${esc(full(c.ref))}. If nothing is done, the AP will likely ${T.ap>=0.6?'suspend':T.ap>=0.3?'suspend or give detention':'give detention'}.</p>`;
@@ -1384,7 +1604,7 @@ function caseView(c){
   const procs=['conv','conf','formal']; if(T.circleOK) procs.push('circle'); if(T.subjective) procs.unshift('teacher'); procs.push('refer');
   for(const k of procs){ const p=PROCS[k];
     let lbl=p.label; if(k==='conv') lbl+=` with ${R}`; if(k==='teacher') lbl=`Conversation with ${nm(c.H)}`;
-    h+=btn(`<b>${esc(lbl)}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`,()=>{
+    h+=btn(`<span class="picon">${PROC_ICON[k]}</span><b>${esc(lbl)}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`,()=>{
       if(k==='refer') startRefer(c.id); else if(k==='teacher') startTeacherTalk(c.id); else startMeeting(c.id,k);
     },'choice', !canSpend(p.cost));
   }
@@ -1398,16 +1618,20 @@ function caseView(c){
 function sceneView(S){
   let h=`<div class="wrap"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div>
     <span class="chip">${G.hours} h left</span></div>`;
-  if(S.parts && S.parts.length) h+=`<div style="margin:8px 0">${S.parts.map(p=>`<span class="chip">${S.holder===p.id?PIECE_SVG:''}<b>${esc(p.label)}</b>: ${sceneMood(p)}</span>`).join('')}</div>`;
+  h+=stageSVG(S);
   h+=`<div class="transcript">`;
-  for(const l of S.lines){
-    if(l.cls==='narr'||l.cls==='sys') h+=`<div class="line ${l.cls}">${esc(l.text)}</div>`;
-    else if(l.who==='you') h+=`<div class="line you"><b>You:</b> ${esc(l.text)}</div>`;
-    else h+=`<div class="line"><b>${esc(nm(l.who))}:</b> ${esc(l.text)}</div>`;
-  }
-  h+=`</div><div style="margin-top:10px">`;
+  const seen=S._seen||0;
+  S.lines.forEach((l,i)=>{
+    const nw = i>=seen ? ' new' : ''; const dl = i>=seen ? ` style="animation-delay:${Math.min(4,i-seen)*0.18}s"` : '';
+    if(l.cls==='narr'||l.cls==='sys') h+=`<div class="line ${l.cls}${nw}"${dl}>${esc(l.text)}</div>`;
+    else if(l.who==='you') h+=`<div class="msg you${nw}"${dl}><div class="bubble">${esc(l.text)}</div>${avatar('you',34,'good')}</div>`;
+    else { const part=(S.parts||[]).find(p=>p.id===l.who);
+      h+=`<div class="msg${nw}"${dl}>${avatar(l.who,34,moodOf(part))}<div class="bubble"><b>${esc(nm(l.who))}</b><br>${esc(l.text)}</div></div>`; }
+  });
+  S._seen=S.lines.length;
+  h+=`</div><div class="choices">`;
   for(const c of S.choices()){
-    h+=btn(esc(c.label)+tagFor(c.tag), ()=>{ c.act(); if(UI.scene===S) render(); }, 'choice '+(c.cls||''), c.disabled);
+    h+=btn(`<span class="cicon">${choiceIcon(c)}</span><span>${esc(c.label)}${tagFor(c.tag)}</span>`, ()=>{ c.act(); if(UI.scene===S) render(); }, 'choice ichoice '+(c.cls||''), c.disabled);
   }
   h+=`</div></div>`;
   return h;
@@ -1423,7 +1647,7 @@ function peopleTab(){
       h+=`<h3>Grade ${g}</h3><div class="people">`;
       for(const s of students().filter(s=>s.grade===g).sort((a,b)=>a.first.localeCompare(b.first))){
         const k=Object.keys(s.known).length;
-        h+=btn(`<b>${esc(s.first)} ${esc(s.last)}</b><br><span class="tiny muted">Belonging</span><div class="meter"><span style="width:${s.belong}%;background:${s.belong<35?'var(--bad)':s.belong<55?'var(--warn)':'var(--good)'}"></span></div>
+        h+=btn(`<div class="row" style="flex-wrap:nowrap">${avatar(s.id,46,s.belong<35?'down':s.belong>65?'good':'neutral')}<div class="grow"><b>${esc(s.first)} ${esc(s.last)}</b></div></div><span class="tiny muted">Belonging</span><div class="meter"><span style="width:${s.belong}%;background:${s.belong<35?'var(--bad)':s.belong<55?'var(--warn)':'var(--good)'}"></span></div>
           <span class="tiny muted">${k?k+' trait'+(k>1?'s':'')+' known':'Not known yet'}${s.susp?` · suspended ×${s.susp}`:''}</span>`,()=>{UI.modal={kind:'person',id:s.id};render();},'person');
       }
       h+=`</div>`;
@@ -1431,7 +1655,7 @@ function peopleTab(){
   } else if(UI.pview==='staff'){
     h+=`<div class="people">`;
     for(const t of staff()){
-      h+=btn(`<b>${esc(t.title+' '+t.first+' '+t.last)}</b><br><span class="small muted">${roleLabel(t)}</span><div class="meter"><span style="width:${t.buyin}%"></span></div><span class="tiny muted">Buy-in ${Math.round(t.buyin)}${Object.keys(t.trained).filter(k=>PRACTICES[k]).map(k=>' · '+PRACTICES[k].label).join('')}</span>`,()=>{UI.modal={kind:'person',id:t.id};render();},'person');
+      h+=btn(`<div class="row" style="flex-wrap:nowrap">${avatar(t.id,46,t.buyin>60?'good':t.buyin<30?'tense':'neutral')}<b class="grow">${esc(t.title+' '+t.first+' '+t.last)}</b></div><span class="small muted">${roleLabel(t)}</span><div class="meter"><span style="width:${t.buyin}%"></span></div><span class="tiny muted">Buy-in ${Math.round(t.buyin)}${Object.keys(t.trained).filter(k=>PRACTICES[k]).map(k=>' · '+PRACTICES[k].label).join('')}</span>`,()=>{UI.modal={kind:'person',id:t.id};render();},'person');
     }
     h+=`</div>`;
   } else h+=webView();
@@ -1454,7 +1678,7 @@ function webView(){
 }
 function personModal(id){
   const p=P(id); if(!p) return '';
-  let h=`<h2>${esc(full(id))}</h2>`;
+  let h=`<div class="row">${avatar(id,88,p.kind==='student'?(p.belong<35?'down':p.belong>65?'good':'neutral'):(p.buyin>60?'good':p.buyin<30?'tense':'neutral'))}<h2 class="grow">${esc(full(id))}</h2></div>`;
   if(p.kind==='student'){
     h+=`<p class="muted">Grade ${p.grade} · ${esc(hrName(p.hr))}<br>Family: ${esc(p.fam.name)} (${esc(p.fam.rel)}), seems ${esc(p.fam.stance)}</p>
      <p class="small">Belonging</p><div class="meter"><span style="width:${p.belong}%"></span></div>`;
@@ -1588,7 +1812,11 @@ function modalView(M){
   }
   else if(M.kind==='weekend'){
     const s=M.s;
-    b=`<h2>${G.over==='shutdown'?'The program is over':`End of week ${G.over==='yearend'?36:G.week-1}`}</h2><ul class="list">${s.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+    const d=deltas()||{}; const sc=s.after;
+    const ic=l=>/still open/.test(l)?'⏳':/AP|suspend|detention/.test(l)?'🏛️':/held|keeping/.test(l)?'✅':/broke/.test(l)?'💔':/review|Quarter/.test(l)?'📋':/Well-being/.test(l)?'📊':/report|unsafe/.test(l)?'🛟':/circle|Circle/.test(l)?'⭕':'•';
+    b=`<div class="eyebrow">Friday</div><h2>${G.over==='shutdown'?'The program is over':`End of week ${G.over==='yearend'?36:G.week-1}`}</h2>
+     <div class="fruitrow">${['well','repair','acc','rel','climate','buyin','equity'].map(k=>`<span class="fruit"><b>${sc[k]}</b>${deltaTag(d[k])}<br><span class="tiny">${SCORE_INFO[k][0]}</span></span>`).join('')}</div>
+     <ul class="journal">${s.lines.filter(l=>!/^Well-being/.test(l)).map(l=>`<li><span>${ic(l)}</span><span>${esc(l)}</span></li>`).join('')}</ul>`;
     if(G.over==='yearend') b+=btn('See the end-of-year review',()=>{UI.modal={kind:'review'};render();},'primary');
     else if(G.over==='shutdown') b+=`<p>You can review the chronicle, then start again.</p>`+btn('See the review',()=>{UI.modal={kind:'review'};render();},'primary');
     else b+=btn(`Start week ${G.week}`,closeModal,'primary');

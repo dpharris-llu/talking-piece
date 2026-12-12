@@ -16,7 +16,15 @@ const GOOD = /Explain who you are|whether anything like this|outside of school|w
   await page.goto('file://' + path.resolve(__dirname, '../index.html'));
   const shot = async n => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: false }); };
   // Real touch at the element's centre (Playwright's actionability check misfires when a tap re-renders the page).
-  const touch = async (loc) => { await loc.evaluate(e => e.scrollIntoView({ block: 'center' })); const bb = await loc.boundingBox(); await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); };
+  const sig = () => page.evaluate(() => document.getElementById('app').innerHTML.length + ':' + (typeof HANDLERS !== 'undefined' ? HANDLERS.length : 0) + ':' + (window.G ? G.week : '-'));
+  const touch = async (loc) => {
+    await loc.evaluate(e => e.scrollIntoView({ block: 'center' }));
+    const before = await sig(); const bb = await loc.boundingBox();
+    await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await page.waitForTimeout(60);
+    // Emulated touches occasionally don't synthesise a click (e.g. right after typing); retry once with Playwright's tap.
+    if (before === await sig() && await loc.count()) { try { await loc.tap({ force: true, timeout: 3000 }); } catch (_) {} }
+  };
   const tapText = async (t) => { await touch(page.locator('button:not([disabled])', { hasText: t }).first()); };
   let rand = 12345; const r = n => { rand = (rand * 1103515245 + 12345) & 0x7fffffff; return rand % n; };
 
@@ -36,7 +44,7 @@ const GOOD = /Explain who you are|whether anything like this|outside of school|w
       if (!n) throw new Error('scene with no choices: ' + (await page.locator('.transcript').textContent()).slice(-300));
       // prefer primary/secondary buttons sometimes so scenes progress
       if (POLICY === 'skilled') {
-        const texts = await btns.allTextContents();
+        const texts = (await btns.allTextContents()).map(t => t.replace(/^[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]+/u, ''));
         // agreement builder: pick a repair item + check-ins, then read it
         const onCount = await page.locator('.wrap button.choice.on').count();
         let idx = -1;
@@ -140,7 +148,7 @@ const GOOD = /Explain who you are|whether anything like this|outside of school|w
   if (await page.locator('.modal').count()) console.log('modal after reload:', (await page.locator('.modal').textContent()).slice(0, 200));
   await tapText('Load or import');
   await page.locator('#imp').fill(code);
-  await tapText('Import');
+  await tapText(/^Import$/);
   const after = await page.evaluate(() => JSON.stringify([G.year, G.week, G.sIds.length, G.chron.length]));
   console.log('save round trip', before === after ? 'OK' : 'MISMATCH ' + before + ' vs ' + after);
   const st = await page.evaluate(() => ({ year: G.year, week: G.week, scores: scores(), st: G.st, students: G.sIds.length }));
