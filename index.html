@@ -940,7 +940,7 @@ const QR = {r1:'What happened?', r2:'What were you thinking about at the time?',
 const QH = {h1:'What did you think when you realized what had happened?', h2:'What impact has this had on you and others?', h3:'What has been the hardest thing for you?', h4:'What do you think needs to happen to make things right?'};
 
 function answerR(S, key){
-  const c=S.c, r=part(S,'R'), rp=P(c.R); const q=quality(r); S.asked[key]=true; S.last=r; S.turn=(S.turn||0)+1;
+  const c=S.c, r=part(S,'R'), rp=P(c.R); const q=quality(r); S.asked[key]=true; S.last=r; S.turn=(S.turn||0)+1; S.holder=c.R;
   say(S,'you', `${nm(c.R)}, ${QR[key].charAt(0).toLowerCase()+QR[key].slice(1)}`);
   let lvl = q>=55?2: q>=30?1:0;
   if(key==='r1'){
@@ -963,7 +963,7 @@ function answerR(S, key){
   afterTurn(S);
 }
 function answerH(S, key){
-  const c=S.c, h=part(S,'H'), hp=P(c.H); const q=quality(h); S.asked[key]=true; S.last=h; S.turn=(S.turn||0)+1;
+  const c=S.c, h=part(S,'H'), hp=P(c.H); const q=quality(h); S.asked[key]=true; S.last=h; S.turn=(S.turn||0)+1; S.holder=c.H;
   say(S,'you', `${nm(c.H)}, ${QH[key].charAt(0).toLowerCase()+QH[key].slice(1)}`);
   let lvl = q>=50?2: q>=28?1:0;
   if(S.unsafe) lvl=Math.min(lvl,0);
@@ -995,7 +995,7 @@ function crisisChoices(S){
     ch.push({label:`Ignore it and keep going.`, act:()=>{ S.parts.forEach(q=>{ if(q!==p) bump(q,-10,-4); }); bad(S,'You kept going while someone was flooded. Everyone in the room felt less safe.', PRINCIPLES.frame); S.crisis=null; }});
   } else {
     ch.push({label:`Give silence. Wait with them.`, act:()=>{ say(S,null,'You let the silence sit. Ten seconds. Twenty.'); bump(p,15, P(p.id).traits.voice>=5?16:8); say(S,p.id, P(p.id).traits.voice>=5?'...Nobody ever waits for me to talk.':'...Okay.'); good(S,'You used silence instead of pushing.', PRINCIPLES.silence); S.crisis=null; }});
-    if(S.parts.length>1) ch.push({label:`Pass the talking piece to someone else, and say you'll come back to them.`, act:()=>{ say(S,'you','I\'m going to pass the piece around, and we\'ll come back to you when you\'re ready.'); bump(p,14,6); good(S,'You took the spotlight off someone who was shutting down.', PRINCIPLES.selfdet); S.crisis=null; }});
+    if(S.parts.length>1) ch.push({label:`Pass the talking piece to someone else, and say you'll come back to them.`, act:()=>{ say(S,'you','I\'m going to pass the piece around, and we\'ll come back to you when you\'re ready.'); const o=S.parts.find(q=>q!==p&&q.role!=='fam')||S.parts.find(q=>q!==p); if(o){ S.holder=o.id.startsWith('fam:')?null:o.id; say(S,null,`The talking piece goes to ${o.label}.`); } bump(p,14,6); good(S,'You took the spotlight off someone who was shutting down.', PRINCIPLES.selfdet); S.crisis=null; }});
     ch.push({label:`Press: "I need you to answer the question."`, act:()=>{ say(S,'you','I need you to answer the question.'); bump(p,-6,-20); bad(S,'You pressed someone who had shut down.', PRINCIPLES.shame); say(S,null,`${p.label} shrugs.`); S.crisis=null; }});
   }
   return ch;
@@ -1006,8 +1006,8 @@ function meetChoices(S){
   const c=S.c, ch=[], R=nm(c.R), H=nm(c.H), hasH=!!part(S,'H');
   const peers=S.parts.filter(p=>p.role==='peer'), fams=S.parts.filter(p=>p.role==='fam');
   if(S.phase==='open'){
-    ch.push({label: S.proc==='circle' ? `Open the circle: place a centerpiece, co-create guidelines with the class, and explain the talking piece.` : `Welcome everyone. Explain that this is about repairing harm, not punishment. Set guidelines and introduce the talking piece.`, tag:'Frame', act:()=>{
-      say(S,'you', S.proc==='circle'?'We\'re here because something happened that affected all of us. Let\'s agree on how we\'ll talk to each other. Only the person holding the piece speaks.':'We\'re here to understand what happened, who was affected, and what can make it right. Not to punish. Only the person holding the talking piece speaks.');
+    ch.push({label: S.proc==='circle' ? `Open the circle: place a centerpiece, co-create guidelines with the class, and explain the talking piece.` : S.parts.length===1 ? `Welcome ${R}. Explain that this is about understanding and repair, not punishment, and that they can take their time.` : `Welcome everyone. Explain that this is about repairing harm, not punishment. Set guidelines and introduce the talking piece.`, tag:'Frame', act:()=>{
+      say(S,'you', S.proc==='circle'?'We\'re here because something happened that affected all of us. Let\'s agree on how we\'ll talk to each other. Only the person holding the piece speaks.': S.parts.length===1 ? 'I want to understand what happened, who was affected, and what can make it right. This isn\'t about punishment. Take your time.' : 'We\'re here to understand what happened, who was affected, and what can make it right. Not to punish. Only the person holding the talking piece speaks.');
       S.parts.forEach(p=>bump(p,8,6)); good(S,'You set a clear, safe frame.', PRINCIPLES.frame); S.phase='R'; S.holder=c.R; }});
     ch.push({label:`Get straight to it: "${R}, what happened?"`, act:()=>{ bad(S,'You skipped the opening. No one knew the guidelines or the purpose.', PRINCIPLES.frame); S.parts.forEach(p=>bump(p,-4,-2)); S.phase='R'; S.holder=c.R; answerR(S,'r1'); }});
     if(hasH) ch.push({label:`Open with: "We're here so ${R} can apologize to ${H}."`, act:()=>{ say(S,'you',`We're here so ${R} can apologize to ${H}.`); bump(part(S,'R'),-10,-18); bump(part(S,'H'),-4,-6); bad(S,'You scripted an apology before anyone spoke.', PRINCIPLES.apology); S.phase='R'; S.holder=c.R; }});
@@ -1037,16 +1037,16 @@ function meetChoices(S){
     if(!S.used.minimize) ch.push({label:`Reassure ${H}: "I'm sure ${R} didn't mean it that way."`, act:()=>{ S.used.minimize=true; say(S,'you',`I'm sure ${R} didn't mean it that way.`); bump(part(S,'H'),-10,-14); S.heard-=1; bad(S,'You minimized the harm, speaking for the responsible person.', PRINCIPLES.reflect); afterTurn(S); }});
     ch.push(...tools);
     if(S.asked.h1||S.asked.h2){
-      if(!S.used.back) ch.push({label:`Pass the talking piece back to ${R}: "What do you want to say after hearing that?"`, tag:'Piece', act:()=>{ S.used.back=true; const r=part(S,'R'); say(S,null,`You pass the talking piece to ${R}.`);
+      if(!S.used.back) ch.push({label:`Pass the talking piece back to ${R}: "What do you want to say after hearing that?"`, tag:'Piece', act:()=>{ S.used.back=true; const r=part(S,'R'); say(S,null,`You pass the talking piece to ${R}.`); S.holder=c.R;
         if(r.open>=50 && r.calm>=35){ const sorry = r.open>=60 && S.acc>=4; say(S,c.R, sorry? `I didn't know it was that bad for you. I'm sorry, ${H}. For real.` : `I... didn't know it was like that.`); S.acc+=2; S.heard+=sorry?2:1; if(sorry){S.freeApology=true; good(S,`${R} apologized freely, on their own.`, PRINCIPLES.apology);} bump(part(S,'H'),8,8); }
         else { say(S,c.R,`They're making it sound worse than it was.`); bump(part(S,'H'),-10,-6); }
         afterTurn(S); }});
-      if(fams.length && !S.used.fam) ch.push({label:`Ask the families: "How has this affected you?"`, tag:'Question', act:()=>{ S.used.fam=true;
+      if(fams.length && !S.used.fam) ch.push({label:`Ask the families: "How has this affected you?"`, tag:'Question', act:()=>{ S.used.fam=true; S.holder=null;
         for(const f of fams){ const st=P(f.of).fam.stance; say(S,null, `${f.label}: "`+(st==='defensive'?`My child is not the only one at fault here.`:st==='overwhelmed'?`I'm working two jobs. I didn't even know this was happening. I'm just... tired.`:`I was scared when the school called. I want to understand, and I want this fixed.`)+'"'); if(st==='defensive') bump(part(S,'H'),-4,-2); else { S.heard+=1; S.acc+=1; } }
         good(S,'You heard from the families. Harm ripples outward.', PRINCIPLES.with); }});
-      if(peers.length && !S.used.peers) ch.push({label:`Pass the talking piece around the circle: "How has this affected our class?"`, tag:'Circle', act:()=>{ S.used.peers=true;
+      if(peers.length && !S.used.peers) ch.push({label:`Pass the talking piece around the circle: "How has this affected our class?"`, tag:'Circle', act:()=>{ S.used.peers=true; say(S,null,'The talking piece travels around the circle.');
         for(const pp of peers){ const t=P(pp.id).traits; say(S,pp.id, pick(t.fear>=6?['It makes me scared it could be me next.','I didn\'t say anything because I was scared.']: t.voice>=6?['I saw it and didn\'t say anything. I feel bad about that.','Everyone was laughing and I didn\'t know what to do.']:['It made class feel weird.','I didn\'t think it was a big deal until now.','I want our class to be better than this.'])); reveal(pp.id, t.fear>=6?'fear':'voice'); }
-        S.heard+=2; S.acc+=1; good(S,'The circle let bystanders name their part.', PRINCIPLES.with); }});
+        S.heard+=2; S.acc+=1; S.holder=c.H; say(S,null,`The talking piece comes back to ${H}.`); good(S,'The circle let bystanders name their part.', PRINCIPLES.with); }});
       ch.push({label:`Move toward making things right.`, cls:'secondary', act:()=>{ S.phase='agree'; S.last=null; }});
     }
     return ch;
@@ -1438,7 +1438,7 @@ function stageSVG(S){
   const seats=stageSeats(S); if(!seats.length) return '';
   const all=[{id:'you',label:'You'}].concat(seats);
   const n=all.length, W=640, H=n>5?300:n>3?250:200, cx=W/2, cy=n>3?H/2+6:H/2+14, rx=n>5?250:200, ry=n>5?100:n>3?72:56;
-  const speaker=lastSpeaker(S); const holder = S.holder || (speaker&&speaker!=='you'?speaker:null);
+  const speaker=lastSpeaker(S); const holder = S.kind==='meet' && S.parts.length>1 ? S.holder : null; // only meetings use a talking piece
   let s=`<svg class="stage" viewBox="0 0 ${W} ${H}" role="img" aria-label="Who is in the circle">`;
   s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*0.62}" ry="${ry*0.55}" class="rug"/>`;
   s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*0.62}" ry="${ry*0.55}" fill="none" class="rug-line"/>`;
