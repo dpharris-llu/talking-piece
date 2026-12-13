@@ -185,12 +185,8 @@ function prepPanel(c){
 }
 
 /* ----- SCENE ----- */
-function sceneView(S){
-  let h=`<div class="wrap"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div>
-    ${S.story?'':`<span class="chip">${G.hours} h left</span>`}</div>`;
-  h+=stageSVG(S);
-  if(S.kind==='pre') h+=preMeters(S);
-  h+=`<div class="transcript">`;
+function transcriptHTML(S){
+  let h=`<div class="transcript">`;
   const seen=S._seen||0;
   S.lines.forEach((l,i)=>{
     const nw = i>=seen ? ' new' : ''; const dl = i>=seen ? ` style="animation-delay:${Math.min(4,i-seen)*0.18}s"` : '';
@@ -200,12 +196,34 @@ function sceneView(S){
       h+=`<div class="msg${nw}"${dl}>${avatar(l.who,34,moodOf(part))}<div class="bubble"><b>${esc(nm(l.who))}</b><br>${esc(l.text)}</div></div>`; }
   });
   S._seen=S.lines.length;
-  h+=`</div><div class="choices">`;
-  for(const c of S.choices()){
-    h+=btn(`<span class="cicon">${choiceIcon(c)}</span><span>${esc(c.label)}${tagFor(c.tag)}</span>`, ()=>{ c.act(); if(UI.scene===S) render(); }, 'choice ichoice '+(c.cls||''), c.disabled);
-  }
+  return h+`</div>`;
+}
+function choiceBtn(S, c, after){
+  return btn(`<span class="cicon">${choiceIcon(c)}</span><span>${esc(c.label)}${tagFor(c.tag)}</span>`, ()=>{ c.act(); if(after) after(); if(UI.scene===S) render(); }, 'choice ichoice '+(c.cls||'')+(c.pinned?' pinned':''), c.disabled);
+}
+function sceneView(S){
+  if(S.story) return storySceneView(S);
+  let h=`<div class="wrap"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div>
+    <span class="chip">${G.hours} h left</span></div>`;
+  h+=stageSVG(S);
+  if(S.kind==='pre') h+=preMeters(S);
+  h+=transcriptHTML(S)+`<div class="choices">`;
+  for(const c of S.choices()) h+=choiceBtn(S,c);
   h+=`</div></div>`;
   return h;
+}
+function storySceneView(S){
+  const all=S.choices(), side=all.filter(c=>c.zone==='side'), act=all.filter(c=>c.zone!=='side');
+  let h=`<div class="wrap wide"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div></div>
+    <div class="storylayout ${side.length?'':'noside'}"><div class="convo">${stageSVG(S)}${preMeters(S)}${transcriptHTML(S)}
+    <div class="actionbar">${act.map(c=>choiceBtn(S,c)).join('')}</div></div>`;
+  if(side.length){
+    const pinned=side.filter(c=>c.pinned), qs=side.filter(c=>!c.pinned);
+    h+=`<aside class="qpanel ${UI.drawer?'open':''}">${btn(`<span>${UI.drawer?'▾':'▴'} Questions <span class="chip">${qs.length}</span></span>`,()=>{ UI.drawer=!UI.drawer; render(); },'drawerhandle')}
+      <div class="qlist">${S.last&&pinned.length?`<div class="tiny muted pinhead">After "${esc(S.last.q)}"</div>`:''}${pinned.map(c=>choiceBtn(S,c,()=>{UI.drawer=false;})).join('')}
+      <h3 class="qhead">${S.opened?'Questions':'Open the conversation'}</h3>${qs.map(c=>choiceBtn(S,c,()=>{UI.drawer=false;})).join('')}</div></aside>`;
+  }
+  return h+`</div></div>`;
 }
 function showDebrief(S, title){ UI.scene=null; UI.view=UI.view; UI.modal={kind:'debrief', S, title}; autosave(); render(); }
 
