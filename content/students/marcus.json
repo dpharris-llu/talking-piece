@@ -1,0 +1,240 @@
+{
+  "id": "marcus",
+  "name": { "first": "Marcus", "last": "Bell" },
+  "pronouns": "he/him",
+  "age": 13,
+  "grade": 7,
+  "role": "responsible",
+  "questionSets": ["common", "responsible", "closing"],
+
+  "profile": {
+    "who": "Funny, quick, popular in a loud way. Teachers say he'd be a natural leader if he pointed it the right way.",
+    "home": "His parents separated in August. He splits weeks between two apartments across town; Monday is switch day. The phone was a 'sorry' gift from his dad two weeks after he moved out.",
+    "school": "Cut from the basketball team in September, his first public failure. He has been louder in the group chat ever since. He was not in Sofia's 4th-period science class.",
+    "wants": "To stay the person everyone laughs with.",
+    "fears": "Being the one people feel sorry for.",
+    "carrying": "He cried in the car after the basketball cut and made his mom promise not to tell anyone."
+  },
+
+  "relationships": {
+    "sofia": "Barely knew her. A target of convenience, not a feud. Did not know the essay was about her grandmother.",
+    "owen": "Best friends from 1st to 5th grade, drifting apart. Owen sends him clips; Marcus takes it for granted.",
+    "jalen": "Best friend. Jalen amplifies everything he does. Jalen made the basketball team; Marcus didn't.",
+    "priya": "Doesn't think about her.",
+    "amara": "Mutual respect on the surface. Resents being called out in front of 34 people.",
+    "leo": "Doesn't know Leo's name."
+  },
+
+  "knows": ["F03", "F04", "F05", "F06", "F08", "F09", "F11", "F14", "F15"],
+  "knowsPartly": {
+    "F01": "Only what's in the 9-second clip. Learns from Jalen on Tuesday that the essay was about Sofia's grandmother.",
+    "F10": "Assumes people saved it; doesn't know who.",
+    "F12": "Knows Jalen filmed something at the lockers; hasn't seen it."
+  },
+  "doesNotKnow": ["F02", "F07", "F13", "F16"],
+
+  "admits": {
+    "H": "Posting it, writing the caption, ignoring Amara, and that it was about him, not Sofia.",
+    "S": "Posting it. Admits the caption only if pressed. Keeps returning to his phone.",
+    "L": "Nothing except that his phone is broken. Blames Sofia."
+  },
+
+  "secrets": [
+    { "id": "basketball", "text": "Getting cut from basketball, and that the chat is the only place things don't feel bad.", "revealedBy": "r2b", "level": "H", "pressed": true },
+    { "id": "dadphone", "text": "The phone was a gift from his dad after the separation.", "revealedBy": "r4c", "level": "S", "pressed": true },
+    { "id": "retiring", "text": "Someone joked in the chat about him 'retiring' after the cut. It hurt.", "revealedBy": "r5b", "level": "H", "pressed": true }
+  ],
+
+  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc.",
+
+  "answers": {
+    "open1": {
+      "H": ["Because of the video. And the phone thing.", "Yeah. I figured somebody would call me in. I kind of knew this morning."],
+      "S": ["The phone? Sofia broke my phone.", "I mean... the video too, probably. But she's the one who got written up."],
+      "L": ["No.", "I didn't do anything. She's the one who broke my phone."]
+    },
+    "open1a": {
+      "H": ["That Sofia's in trouble, and people are saying I should be too.", "Jalen said everybody's talking about the essay video now. More than before."],
+      "S": ["Just that Sofia got written up.", "And some people are mad about the video. Whatever."],
+      "L": ["Nothing.", "Why? What did you hear?"]
+    },
+    "open1b": {
+      "H": ["Kind of nervous, honestly.", "My stomach's been weird since this morning."],
+      "S": ["Fine.", "I just don't want my mom getting called again."],
+      "L": ["Annoyed.", "This is a waste of my lunch."]
+    },
+    "open2": {
+      "H": ["Yeah, okay.", "Is this going to be like a punishment thing?"],
+      "S": ["Sure.", "Is this going on my record?"],
+      "L": ["Do I have a choice?", "Whatever. Just say it."]
+    },
+    "open2a": {
+      "H": ["Does my mom have to know? Or my dad?", "Is Sofia going to be here?"],
+      "S": ["Who else are you talking to?", "Are you going to tell people what I say?"],
+      "L": ["When can I go?", "No. Can we just get it over with?"]
+    },
+    "open2b": {
+      "H": ["No, I'm good.", "Maybe just... not with the door open."],
+      "S": ["Nah.", "Just don't make it a whole thing."],
+      "L": ["To leave.", "Nothing you can give me."]
+    },
+
+    "r1": {
+      "H": ["I posted a video of Sofia in the chat. Owen sent it to me.", "I thought it was funny. It wasn't. I posted it like ten minutes after I got home from my dad's."],
+      "S": ["Somebody sent me a video and I posted it. Everybody posts stuff.", "Okay, I wrote the caption. But she broke my phone."],
+      "L": ["Ask Sofia. She's the one who broke my phone.", "I'm not doing this. Can I go?"],
+      "sets": { "H.first": ["ack+1"], "S.pressed": ["ack+1"] }
+    },
+    "r1a": {
+      "H": ["Owen sent it to me after school. I'm not in that class, so I didn't even know what she was reading.", "Before that I was at my dad's. It was a bad night. I don't really want to get into it."],
+      "S": ["Nothing. Owen sent me a video. That's before.", "I didn't even ask for it. He just sent it."],
+      "L": ["Nothing happened before.", "Why does it matter?"]
+    },
+    "r1b": {
+      "H": ["People started laughing in the chat. Jalen said 'again.' Then Amara told me to delete it and I said relax.", "Then this morning she came up to me at the lockers. I said it was a joke and she knocked my phone down. Then I deleted it."],
+      "S": ["Then people reacted and stuff. Like twenty people.", "Then she came at me this morning and my phone cracked. That's the part nobody's talking about."],
+      "L": ["Then she broke my phone.", "I already told you."]
+    },
+    "r1c": {
+      "H": ["...I could've deleted it when Amara said to. I saw it. I just didn't want to look soft.", "And the caption about her crying. Owen didn't say anything like that. That was me."],
+      "S": ["No.", "I mean, I didn't delete it right away. But I did delete it."],
+      "L": ["No.", "You want me to make stuff up?"],
+      "sets": { "H.first": ["ack+1"], "H.pressed": ["ack+1"] }
+    },
+    "r2": {
+      "H": ["That it was funny. That people would laugh.", "Honestly, I wasn't thinking about her at all. I was thinking about the chat."],
+      "S": ["That it was funny. It's a joke chat.", "Everybody posts embarrassing stuff in there. It's not just me."],
+      "L": ["I wasn't thinking anything.", "I don't know. Why does everybody need a reason?"]
+    },
+    "r2a": {
+      "H": ["That people would laugh and it'd be over by morning.", "I didn't think she'd see it. Which is dumb, because she's in the chat."],
+      "S": ["Nothing. People laugh and then forget.", "I didn't think it'd blow up like this."],
+      "L": ["I didn't think.", "Nothing was supposed to happen."]
+    },
+    "r2b": {
+      "H": ["It was switch week. I had to pack my stuff up again Monday.", "And I got cut from basketball last month. Jalen made it. Everything's been kind of bad, and the chat is the only place it isn't."],
+      "S": ["Normal week.", "My parents split up. That's not an excuse, though, so don't make it one."],
+      "L": ["None of your business.", "Can we not?"],
+      "sets": { "H.pressed": ["reveal:basketball", "trust+5"] }
+    },
+    "r3": {
+      "H": ["That it got way bigger than I meant.", "That I'd be mad if somebody did that to me."],
+      "S": ["That I'm getting blamed for everything.", "Okay. And that maybe the caption was too much."],
+      "L": ["Nothing.", "That my phone's broken."],
+      "sets": { "H.pressed": ["ack+1"] }
+    },
+    "r3a": {
+      "H": ["When she walked up to me at the lockers. She looked like she hadn't slept.", "Actually, when Amara said delete it. I knew then. I just didn't."],
+      "S": ["This morning, I guess.", "When the teacher came and everybody was staring."],
+      "L": ["It's not that big.", "When you called me in here, I guess."]
+    },
+    "r3b": {
+      "H": ["Bad. My face got hot.", "Like when I got cut. Everyone looking at you and you can't do anything."],
+      "S": ["Weird.", "Like everybody already decided I'm the bad guy."],
+      "L": ["Whatever.", "It was nothing."]
+    },
+    "r4": {
+      "H": ["Sofia.", "And Owen, probably. He took it, and now he's going to get in trouble too."],
+      "S": ["Sofia, I guess. And me. My phone's cracked.", "Okay. Sofia, mostly."],
+      "L": ["Me. I'm the one with a broken phone.", "Nobody. It was a video."],
+      "sets": { "H.first": ["ack+1"] }
+    },
+    "r4a": {
+      "H": ["Everybody saw her crying. It's still going around.", "And it was about something real. Jalen told me the essay was about her grandma who died. I didn't know that."],
+      "S": ["People were laughing at her, I guess.", "She's probably embarrassed."],
+      "L": ["I don't know. Ask her.", "She's fine. Fine enough to break my phone."],
+      "sets": { "H.pressed": ["ack+1"] }
+    },
+    "r4b": {
+      "H": ["Owen. And Amara got iced out of some chats for saying something.", "My mom, when she finds out. She's already dealing with a lot."],
+      "S": ["Owen? I don't know.", "Maybe Jalen. His video's going around now too."],
+      "L": ["No one.", "I don't know who else. Can I go?"]
+    },
+    "r4c": {
+      "H": ["I feel kind of sick about it.", "Now everybody thinks I'm the kind of person who does that. Maybe I am."],
+      "S": ["My phone's broken and my dad's going to kill me.", "That phone was from my dad. It's not just a phone."],
+      "L": ["My phone.", "It doesn't affect me."],
+      "sets": { "S.pressed": ["reveal:dadphone"] }
+    },
+    "r5": {
+      "H": ["Pretty bad.", "Like everybody's looking at you and laughing and you didn't even do anything."],
+      "S": ["Embarrassing, I guess.", "But she still didn't have to break my phone."],
+      "L": ["Don't know.", "I'm not her."]
+    },
+    "r5a": {
+      "H": ["Because of how she looked this morning.", "Because I'd hate it. I'd want to disappear."],
+      "S": ["People were laughing.", "I don't know. She seemed upset."],
+      "L": ["Nothing.", "You're making me say stuff."]
+    },
+    "r5b": {
+      "H": ["Kind of. When I got cut, people found out before I told anyone.", "Somebody made a joke in the chat about me 'retiring.' I laughed it off. It wasn't funny."],
+      "S": ["No.", "Not really. People know not to mess with me."],
+      "L": ["No.", "Why would I tell you?"],
+      "sets": { "H.pressed": ["reveal:retiring", "ack+1"] }
+    },
+    "r6": {
+      "H": ["Take it down everywhere. Tell people to delete it.", "And say sorry to her. For real, not a forced one."],
+      "S": ["I already deleted it.", "I could ask people to delete their copies, I guess."],
+      "L": ["I deleted it. Done.", "She should pay for my phone."]
+    },
+    "r6a": {
+      "H": ["Post in the chat that it was messed up. Ask everyone who saved it to delete it.", "Talk to her, if she wants. And Owen. I kind of dragged him into this."],
+      "S": ["Ask people to delete it.", "Maybe tell her sorry. If she says sorry about my phone."],
+      "L": ["Nothing.", "Whatever you make me do."]
+    },
+    "r6b": {
+      "H": ["Saying it in the chat. Everybody's going to think I'm soft.", "Jalen. He'll make fun of it."],
+      "S": ["People will clown me.", "And it's not fair if I do everything and she doesn't."],
+      "L": ["Everything.", "It's not happening."]
+    },
+    "r7": {
+      "H": ["Yeah. I think so.", "If she wants to. I don't want to make her."],
+      "S": ["Maybe. If she's not going to start something.", "If she says something about my phone too."],
+      "L": ["No.", "Just give me the suspension or whatever."],
+      "sets": { "H.first": ["willing"], "H.pressed": ["willing"], "L.pressed": ["refuses"] }
+    },
+    "r7a": {
+      "H": ["That I didn't know it was about her grandma.", "That I'm sorry. And that it wasn't about her. It was me trying to be funny because everything else is bad."],
+      "S": ["That I deleted it.", "That I didn't mean for it to blow up."],
+      "L": ["Nothing.", "That she owes me a phone."],
+      "sets": { "H.pressed": ["message"] }
+    },
+    "r7b": {
+      "H": ["That she won't believe me.", "That she'll cry again and it'll be my fault."],
+      "S": ["That it turns into everybody against me.", "That she yells at me."],
+      "L": ["Nothing.", "That it's a setup."]
+    },
+    "r7c": {
+      "H": ["Jalen. No, actually. Maybe Owen.", "Or my mom. Not my dad."],
+      "S": ["Jalen.", "Nobody. I'm fine."],
+      "L": ["Nobody.", "My lawyer."],
+      "sets": { "H.first": ["supporter:owen"], "H.pressed": ["supporter:mom"], "S.first": ["supporter:jalen"] }
+    },
+
+    "close1": {
+      "H": ["Maybe ask about Owen. He's freaking out.", "And... ask me about basketball some other time."],
+      "S": ["No.", "Ask Sofia about my phone."],
+      "L": ["No.", "No."]
+    },
+    "close2": {
+      "H": ["Just don't tell everybody what I said.", "Maybe help me figure out what to say in the chat."],
+      "S": ["Don't call my dad.", "Make sure it's fair."],
+      "L": ["Nothing.", "Let me go."]
+    },
+    "close2a": {
+      "H": ["If you keep it real like this.", "If it's not a punishment thing."],
+      "S": ["If it actually helps me.", "If you're not just on her side."],
+      "L": ["Nothing.", "Nothing would."]
+    },
+    "close3": {
+      "H": ["Yeah.", "Thursday's good. Not Monday. That's switch day."],
+      "S": ["I guess.", "Not in front of people."],
+      "L": ["If I have to.", "Don't come to my class."]
+    },
+    "close3a": {
+      "H": ["I'm in the library at lunch now. Since basketball.", "Or just pull me out of PE."],
+      "S": ["Lunch.", "Just send a pass. Don't come get me."],
+      "L": ["I don't know.", "Don't."]
+    }
+  }
+}

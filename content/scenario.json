@@ -1,0 +1,36 @@
+{
+  "id": "essay-video",
+  "title": "The Essay Video",
+  "status": "locked",
+  "note": "Ground truth. What actually happened, with no motives or interpretation. Every answer a character gives must be consistent with these facts and with what that character knows.",
+  "cast": {
+    "students": {
+      "marcus": { "name": "Marcus Bell", "role": "responsible" },
+      "sofia": { "name": "Sofia Reyes", "role": "harmed" },
+      "owen": { "name": "Owen Kowalski", "role": "bystander", "part": "recorded and sent the video" },
+      "jalen": { "name": "Jalen Brooks", "role": "bystander", "part": "laughed, wrote 'again', filmed the confrontation" },
+      "priya": { "name": "Priya Nair", "role": "bystander", "part": "warned Sofia privately" },
+      "amara": { "name": "Amara Okafor", "role": "bystander", "part": "told Marcus to delete it" },
+      "leo": { "name": "Leo Tran", "role": "bystander", "part": "watched silently, reported the fight" }
+    },
+    "parents": "one per student, to be written"
+  },
+  "facts": [
+    { "id": "F01", "when": "Mon 11:20", "where": "4th-period science", "text": "Sofia read her essay aloud. Her voice broke near the end and she stopped for about five seconds before finishing." },
+    { "id": "F02", "when": "Mon 11:20", "where": "4th-period science", "text": "Owen recorded 9 seconds of it on his phone." },
+    { "id": "F03", "when": "Mon 18:40", "where": "private message", "text": "Owen sent the video to Marcus." },
+    { "id": "F04", "when": "Mon 21:12", "where": "group chat '7B no teachers' (34 members)", "text": "Marcus posted the video with the caption \"sofia crying over her own essay 😭\"." },
+    { "id": "F05", "when": "Mon 21:14", "where": "group chat", "text": "Jalen replied with three laughing emojis and \"again 😂\"." },
+    { "id": "F06", "when": "Mon 21:15-22:30", "where": "group chat", "text": "The post got 19 reactions. 27 members viewed it, Leo among them. Leo did not respond." },
+    { "id": "F07", "when": "Mon 21:31", "where": "private message", "text": "Priya screenshotted the post and sent it to Sofia: \"someone posted you in the 7B chat. im sorry.\"" },
+    { "id": "F08", "when": "Mon 21:40", "where": "group chat", "text": "Amara wrote: \"delete this its not funny.\"" },
+    { "id": "F09", "when": "Mon 21:41", "where": "group chat", "text": "Marcus replied \"relax.\" The video stayed up." },
+    { "id": "F10", "when": "Mon before 22:30", "where": "group chat", "text": "At least 4 members saved or forwarded the video." },
+    { "id": "F11", "when": "Tue 07:56", "where": "7th-grade lockers", "text": "Sofia told Marcus to take it down. Marcus said \"It's a joke.\" Sofia knocked the phone out of his hand and its screen cracked on the floor." },
+    { "id": "F12", "when": "Tue 07:56", "where": "7th-grade lockers", "text": "Jalen recorded the confrontation on his phone." },
+    { "id": "F13", "when": "Tue 07:58", "where": "front office", "text": "Leo told the secretary there was a fight at the 7th-grade lockers." },
+    { "id": "F14", "when": "Tue 08:05", "where": "7th-grade lockers", "text": "A teacher arrived, saw Marcus holding a cracked phone and Sofia crying, and wrote a referral naming Sofia for \"physical aggression / destruction of property.\"" },
+    { "id": "F15", "when": "Tue 08:10", "where": "group chat", "text": "Marcus deleted the post." },
+    { "id": "F16", "when": "Tue 08:30", "where": "Owen's phone", "text": "Owen deleted the original video from his phone." }
+  ]
+}
