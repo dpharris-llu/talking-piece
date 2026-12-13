@@ -72,6 +72,10 @@ const path = require('path');
   out.persisted = await p.evaluate(() => SG.people.marcus.sessions === 1 && SG.people.sofia.sessions === 1);
   out.freshListNextSession = await p.evaluate(() => { startStoryPre('marcus'); const S = UI.scene; S.choices().find(c => /Check back in/.test(c.label)).act();
     const ok = S.choices().some(c => c.label === 'Ask: "What happened?"'); UI.scene = null; SG.people.marcus.sessions--; SG.people.marcus.lastDay = 0; render(); return ok; });
+  out.closing = await p.evaluate(() => { startStoryPre('marcus'); const S = UI.scene; const go = re => S.choices().find(c => re.test(c.label)).act();
+    S.trust = 80; go(/Check back in/); go(/^Ask: "What happened\?"/); go(/^Reflect/); go(/^Ask: "What were you thinking at the time\?"/); go(/^Reflect/); go(/^Wrap up/);
+    const line = S.lines.find(l => l.who === 'you' && /Here's what I've heard/.test(l.text)); const n = S.heardBack.length;
+    UI.scene = null; SG.people.marcus.sessions--; SG.people.marcus.lastDay = 0; render(); return { n, line: line && line.text }; });
   out.spoilers = await (async () => { await tap(/Reveal what actually happened/); return p.locator('text=Owen recorded 9 seconds').count(); })();
   // the school-year game still starts after story mode
   await tap(/Title screen/); out.titleBack = await p.locator('text=Begin the year').count() > 0;

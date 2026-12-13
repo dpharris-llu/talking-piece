@@ -151,7 +151,7 @@ function storyChoices(S){
   if(S.last && !S.lastPressed) ch.push({label:`Press: "Say more about that."`, tag:'Press', act:()=>pressStory(S)});
   if(S.last && !S.repeated[S.last.id]) ch.push({label:`Repeat: "Let me ask that again." (${S.last.q})`, tag:'Repeat', act:()=>askStory(S,S.last,true)});
   if(S.last && S.reflAt!==S.turn && (S.reflN||0)<4) ch.push({label:`Reflect back what you heard: "So what I'm hearing is..."`, tag:'Listen', act:()=>{
-    S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; const r=reflectLine(S); say(S,'you', r.text);
+    S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; const r=reflectLine(S); say(S,'you', r.text); S.heardBack=S.heardBack||[]; if(r.body && !S.heardBack.includes(r.body)) S.heardBack.push(r.body);
     say(S,S.id, r.kind==='feeling' ? {H:'Yeah. I guess.',S:'...Maybe.',L:'Whatever.'}[lv] : {H:'Yeah. Exactly.',S:'...Kind of.',L:'Whatever.'}[lv]); goodOnce(S,'reflect','You reflected back what you heard.', PRINCIPLES.reflect); storyTick(S,2,5,6); }});
   if(S.last && S.pauseAt!==S.turn && (S.pauseN||0)<3) ch.push({label:`Pause. Let the silence sit.`, tag:'Silence', act:()=>{
     S.pauseAt=S.turn; S.pauseN=(S.pauseN||0)+1; say(S,null,'You wait. Ten seconds. Twenty.'); goodOnce(S,'pause','You let silence do its work.', PRINCIPLES.silence); storyTick(S,2,3,3); }});
@@ -168,8 +168,21 @@ function storyChoices(S){
   }
   return ch;
 }
+function heardSummary(list){
+  if(list.length===1) return list[0];
+  return list.slice(0,-1).join('; ') + '; and ' + list[list.length-1];
+}
 function storyWrap(S){
-  say(S,'you','Thank you for talking with me. Here\'s what I heard... Nothing happens without you knowing first. I\'ll check back tomorrow.');
+  const heard=S.heardBack||[], lv=trustLevel(S.trust);
+  if(heard.length){
+    say(S,'you',`Thank you for talking with me. Here's what I've heard: ${heardSummary(heard)}. Did I miss anything?`);
+    say(S,S.id, {H:'No. That\'s it. That\'s actually it.',S:'...Yeah. Pretty much.',L:'I guess.'}[lv]);
+    say(S,'you','Nothing happens without you knowing first. I\'ll check back tomorrow.');
+    if(heard.length>=2) good(S,`Your closing gave back everything you'd reflected (${heard.length} things). They heard that you were listening.`, PRINCIPLES.reflect);
+  } else {
+    say(S,'you','Thank you for talking with me. I\'m not sure I\'ve heard enough yet to sum it up. Nothing happens without you knowing first. I\'ll check back tomorrow.');
+    bad(S,'You never reflected anything back, so the closing had nothing to give them. Reflecting during the session is what makes a real summary possible.', PRINCIPLES.reflect);
+  }
   say(S,null, trustLevel(S.trust)==='H' ? `${S.s.name.first} looks a little lighter on the way out.` : `${S.s.name.first} nods and heads out.`);
   S.trust=clamp(S.trust+4); goodOnce(S,'wrap','You closed well: what you heard, what\'s next, when you\'ll check back.', PRINCIPLES.close); S.end=true;
 }
@@ -190,11 +203,16 @@ function swapPerson(t){
   return t.replace(/\byou was\b/g,'you were').replace(/\byou wasn't\b/g,"you weren't");
 }
 const SUBJECT_START = /^(I|I'm|I've|I'd|I'll|my|me|it|it's|that|that's|this|she|she's|he|he's|they|they're|we|everybody|everyone|people|somebody|someone|nobody|nothing|there|the|her|his|their|because|when|before|after|since|if|all|both|one|some|now)\b/i;
+// when an answer completes the question's sentence ("That it was funny."), borrow the question's frame
+const QFRAME = [[/what were you thinking at the time/i,'you were thinking'],[/what did you think would happen/i,'you thought'],[/thought about since/i,'you\'ve been thinking'],
+  [/what would you want them to know/i,'you want them to know'],[/worried might happen/i,'you\'re worried'],[/what did you think when you realized/i,'you thought'],
+  [/what have you heard/i,'you\'ve heard'],[/what went through your head/i,'you were thinking'],[/what would you need to hear/i,'you need to hear'],[/when did you first realize/i,'you realized it']];
+function questionText(id){ for(const k in STORY_DATA.questions){ const q=STORY_DATA.questions[k].find(x=>x.id===id); if(q) return q.q; } return ''; }
 function lowerFirst(t, names){ const w=t.split(/[\s,']/)[0]; return (names.includes(w) || w==='I' || /^I'/.test(w)) ? t : t.charAt(0).toLowerCase()+t.slice(1); }
 function reflectLine(S){
   const A=S.lastAns, opener=REFL_OPEN[(S.reflN-1)%REFL_OPEN.length];
   const authored = A && S.s.answers[A.q.id].reflect && S.s.answers[A.q.id].reflect[A.lv];
-  if(authored && authored[A.i]) return {kind:'words', text:authored[A.i]};
+  if(authored && authored[A.i]) return {kind:'words', text:authored[A.i], body:authored[A.i].replace(/^(so what i'm hearing is( that)?|it sounds like|let me make sure i've got this:|so for you,)\s*/i,'').replace(/[.?!]\s*(did i get that right|is that right)\?$/i,'').replace(/[.?!]+$/,'')};
   const names = Object.values(SP).map(p=>p.first);
   const raw = A ? A.text.replace(/["“”*]/g,'').replace(/^\.\.\.\s*|…/g,'').trim() : '';
   const sentences = raw.split(/(?<=[.!?])\s+/).map(x=>x.replace(/^\.\.\.\s*/,'').trim()).filter(x=>x && !FILLER.test(x));
@@ -204,19 +222,21 @@ function reflectLine(S){
   const lowL = A && A.lv==='L';
   if(full.length && full.join(' ').split(/\s+/).length >= (lowL?6:3)){
     let pick=[full[0]]; if(full[1] && full[1].split(/\s+/).length>=3 && (full[0]+' '+full[1]).split(/\s+/).length<=24) pick.push(full[1]);
-    let body = pick.map(x=>lowerFirst(swapPerson(x), names)).join(', and ');
+    let body = pick.map(x=>lowerFirst(swapPerson(x.replace(/^that\s+/i,'')), names)).join(', and ');
     let op = opener;
-    if(/^(because|when|if|before|after|since)\b/i.test(body)) op = 'Let me make sure I\'ve got this:';
-    else body = body.replace(/^that\s+/i,'');
+    const fr = /^(that|when)\b/i.test(full[0]) && QFRAME.find(([re])=>re.test(questionText(A.q.id)));
+    if(fr){ body = `${fr[1]} ${/^when\b/i.test(full[0])?'':''}${body}`; op = opener==='So what I\'m hearing is' ? 'It sounds like' : opener; }
+    if(!fr && /^(because|when|if|before|after|since)\b/i.test(body)) op = 'Let me make sure I\'ve got this:';
     const sep = /:$/.test(op) || op==='So for you,' ? ' ' : op.startsWith('So what') ? ' that ' : ' ';
-    return {kind:'words', text:`${op}${sep}${body}. Did I get that right?`};
+    return {kind:'words', text:`${op}${sep}${body}. Did I get that right?`, body};
   }
   const qs = sentences.filter(x=>/\?$/.test(x));
   if(qs.length && !lowL){
     const q = qs[0];
-    if(/\byou\b|\byour\b/i.test(q)) return {kind:'feeling', text:'Sounds like you want to know where you stand before you say more. That\'s fair.'};
-    return {kind:'feeling', text:`Sounds like that's what's on your mind: ${lowerFirst(swapPerson(q), names)}`};
+    if(/\byou\b|\byour\b/i.test(q)) return {kind:'feeling', text:'Sounds like you want to know where you stand before you say more. That\'s fair.', body:'you want to know where you stand'};
+    const qq=lowerFirst(swapPerson(q), names); return {kind:'feeling', text:`Sounds like that's what's on your mind: ${qq}`, body:`you're wondering, ${qq.replace(/\?$/,'')}`};
   }
-  if(statements.length && !lowL && statements[0].split(/\s+/).length>=2) return {kind:'words', text:`I heard you say, "${statements[0]}." Is that right?`};
-  return {kind:'feeling', text: lowL ? 'Sounds like you\'re pretty done with all of this right now. That\'s okay.' : 'Sounds like you don\'t want to get into that right now. That\'s okay.'};
+  if(statements.length && !lowL && statements[0].split(/\s+/).length>=2) return {kind:'words', text:`I heard you say, "${statements[0]}." Is that right?`, body:`you said, "${statements[0]}"`};
+  return {kind:'feeling', text: lowL ? 'Sounds like you\'re pretty done with all of this right now. That\'s okay.' : 'Sounds like you don\'t want to get into that right now. That\'s okay.',
+    body: lowL ? 'you\'re pretty done with all of this right now' : 'there are parts you don\'t want to get into yet'};
 }
