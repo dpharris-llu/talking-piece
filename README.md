@@ -32,3 +32,11 @@ node tests/ipad-playthrough.js 36 "" random    # a bot that taps anything
 ## Sources
 
 The framework is from Amplify RJ's "What is Restorative Justice?" tree. The restorative questions are associated with the International Institute for Restorative Practices (IIRP). The game also draws on Howard Zehr's harms, needs, and obligations, Kay Pranis's peacemaking circles, and the Indigenous traditions that circle practice comes from. This is a learning game, not professional training.
+
+## Building
+
+The game ships as one file, `index.html`, built from `src/` (the engine) and `content/` (the hand-written stories):
+
+    sh tools/build.sh
+
+The build checks the content first (`node tools/validate-content.js`), then bundles everything. Tests run in Playwright with iPad emulation: `tests/story.js`, `tests/preconference.js`, `tests/talking-piece.js`, and `tests/ipad-playthrough.js [weeks] [shotsDir] [skilled|random]`.

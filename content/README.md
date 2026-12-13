@@ -9,4 +9,4 @@ The story lives here, separate from the game engine, so it can be written and re
 
 Check everything with `node tools/validate-content.js`. It confirms that every question has all six answers, that each student says what they know about every fact, and that every secret is revealed somewhere.
 
-Not yet wired into the game. The current game still uses its built-in generated cases.
+Played in Story mode (title screen → Play the story). Students without a file show as "not written yet".
