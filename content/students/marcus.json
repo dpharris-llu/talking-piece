@@ -45,7 +45,7 @@
     { "id": "retiring", "text": "Someone joked in the chat about him 'retiring' after the cut. It hurt.", "revealedBy": "r5b", "level": "H", "pressed": true }
   ],
 
-  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc.",
+  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc. Optional 'reflect': { H: [first, pressed], ... } gives a hand-written reflection; otherwise the game paraphrases the answer.",
 
   "answers": {
     "open1": {

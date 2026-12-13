@@ -111,7 +111,7 @@ function askStory(S, q, again){
   S.st.asked[q.id]=S.st.asked[q.id]||lv; S.asked[q.id]=true; S.last=q; S.lastPressed=false; S.lastLvl=lv;
   if(again){ S.repeated[q.id]=true; say(S,'you', 'Let me ask that again. '+q.q); }
   else say(S,'you', q.q);
-  say(S,S.id, a[lv][0]);
+  say(S,S.id, a[lv][0]); S.lastAns={q, lv, i:0, text:a[lv][0]};
   applySets(S, a.sets && a.sets[lv+'.first']);
   storyTick(S, again?3:q.parent?3:5, {H:-4,S:-6,L:-9}[lv], {H:2,S:1,L:0}[lv]);
 }
@@ -119,7 +119,7 @@ function pressStory(S){
   const q=S.last, a=S.s.answers[q.id], lv=trustLevel(S.trust);
   S.lastPressed=true;
   say(S,'you', ['Say more about that.','Tell me more.','What else?','Can you help me understand that?'][S.turn%4]);
-  say(S,S.id, a[lv][1]);
+  say(S,S.id, a[lv][1]); S.lastAns={q, lv, i:1, text:a[lv][1]};
   applySets(S, a.sets && a.sets[lv+'.pressed']);
   if(lv==='L'){ bad(S,`You pressed ${S.s.name.first} when they didn't trust you yet. They closed off.`, PRINCIPLES.pacing); }
   storyTick(S, 3, {H:-4,S:-9,L:-15}[lv], {H:3,S:-2,L:-6}[lv]);
@@ -151,8 +151,8 @@ function storyChoices(S){
   if(S.last && !S.lastPressed) ch.push({label:`Press: "Say more about that."`, tag:'Press', act:()=>pressStory(S)});
   if(S.last && !S.repeated[S.last.id]) ch.push({label:`Repeat: "Let me ask that again." (${S.last.q})`, tag:'Repeat', act:()=>askStory(S,S.last,true)});
   if(S.last && S.reflAt!==S.turn && (S.reflN||0)<4) ch.push({label:`Reflect back what you heard: "So what I'm hearing is..."`, tag:'Listen', act:()=>{
-    S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; say(S,'you','So what I\'m hearing is that there\'s more to this than people think. Did I get that right?');
-    say(S,S.id, {H:'Yeah. Exactly.',S:'...Kind of.',L:'Whatever.'}[lv]); goodOnce(S,'reflect','You reflected back what you heard.', PRINCIPLES.reflect); storyTick(S,2,5,6); }});
+    S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; const r=reflectLine(S); say(S,'you', r.text);
+    say(S,S.id, r.kind==='feeling' ? {H:'Yeah. I guess.',S:'...Maybe.',L:'Whatever.'}[lv] : {H:'Yeah. Exactly.',S:'...Kind of.',L:'Whatever.'}[lv]); goodOnce(S,'reflect','You reflected back what you heard.', PRINCIPLES.reflect); storyTick(S,2,5,6); }});
   if(S.last && S.pauseAt!==S.turn && (S.pauseN||0)<3) ch.push({label:`Pause. Let the silence sit.`, tag:'Silence', act:()=>{
     S.pauseAt=S.turn; S.pauseN=(S.pauseN||0)+1; say(S,null,'You wait. Ten seconds. Twenty.'); goodOnce(S,'pause','You let silence do its work.', PRINCIPLES.silence); storyTick(S,2,3,3); }});
   // follow-ups to the last question come first, then other open threads, then new questions
@@ -178,4 +178,45 @@ function finishStoryPre(S){
   const ended = S.endedBy ? `${S.s.name.first} ended it` : S.bell ? 'The bell ended it' : 'You closed it';
   S.goods.push({t:`Trust when you finished: ${LVL_NAME[trustLevel(S.trust)]}.`, why:''});
   showDebrief(S, `${S.title} · ${ended} after ${Math.min(60,S.min)} min`);
+}
+
+/* --- reflecting back: paraphrase what they actually said --- */
+const REFL_OPEN = ['So what I\'m hearing is', 'It sounds like', 'Let me make sure I\'ve got this:', 'So for you,'];
+const FILLER = /^(yeah|yes|no|okay|ok|nah|honestly|i mean|i guess|actually|so|well|um|like|whatever|right|fine|sure|maybe)[.,!?…\s]*$/i;
+function swapPerson(t){
+  const map = [[/\bI'm\b/g,"you're"],[/\bI've\b/g,"you've"],[/\bI'd\b/g,"you'd"],[/\bI'll\b/g,"you'll"],[/\bI was\b/g,'you were'],[/\bI wasn't\b/g,"you weren't"],[/\bI am\b/g,'you are'],
+    [/\bI\b/g,'you'],[/\bme\b/gi,'you'],[/\bmy\b/gi,'your'],[/\bmine\b/gi,'yours'],[/\bmyself\b/gi,'yourself'],[/\bam I\b/gi,'are you']];
+  for(const [re,to] of map) t=t.replace(re,to);
+  return t.replace(/\byou was\b/g,'you were').replace(/\byou wasn't\b/g,"you weren't");
+}
+const SUBJECT_START = /^(I|I'm|I've|I'd|I'll|my|me|it|it's|that|that's|this|she|she's|he|he's|they|they're|we|everybody|everyone|people|somebody|someone|nobody|nothing|there|the|her|his|their|because|when|before|after|since|if|all|both|one|some|now)\b/i;
+function lowerFirst(t, names){ const w=t.split(/[\s,']/)[0]; return (names.includes(w) || w==='I' || /^I'/.test(w)) ? t : t.charAt(0).toLowerCase()+t.slice(1); }
+function reflectLine(S){
+  const A=S.lastAns, opener=REFL_OPEN[(S.reflN-1)%REFL_OPEN.length];
+  const authored = A && S.s.answers[A.q.id].reflect && S.s.answers[A.q.id].reflect[A.lv];
+  if(authored && authored[A.i]) return {kind:'words', text:authored[A.i]};
+  const names = Object.values(SP).map(p=>p.first);
+  const raw = A ? A.text.replace(/["“”*]/g,'').replace(/^\.\.\.\s*|…/g,'').trim() : '';
+  const sentences = raw.split(/(?<=[.!?])\s+/).map(x=>x.replace(/^\.\.\.\s*/,'').trim()).filter(x=>x && !FILLER.test(x));
+  const clean = x => x.replace(/^(honestly|i mean|okay|ok|actually|yeah|no|so|well|um|and|but|just|like)[,.]?\s+/i,'').replace(/[.!]+$/,'').replace(/,\s*(I guess|honestly|probably|I think|or whatever|I don't know)$/i,'').trim();
+  const statements = sentences.filter(x=>!/\?$/.test(x) && !/\byou\b|\byour\b/i.test(x)).map(clean).filter(Boolean);
+  const full = statements.filter(x=>x.split(/\s+/).length>=3 && (SUBJECT_START.test(x) || names.includes(x.split(/[\s,']/)[0])));
+  const lowL = A && A.lv==='L';
+  if(full.length && full.join(' ').split(/\s+/).length >= (lowL?6:3)){
+    let pick=[full[0]]; if(full[1] && full[1].split(/\s+/).length>=3 && (full[0]+' '+full[1]).split(/\s+/).length<=24) pick.push(full[1]);
+    let body = pick.map(x=>lowerFirst(swapPerson(x), names)).join(', and ');
+    let op = opener;
+    if(/^(because|when|if|before|after|since)\b/i.test(body)) op = 'Let me make sure I\'ve got this:';
+    else body = body.replace(/^that\s+/i,'');
+    const sep = /:$/.test(op) || op==='So for you,' ? ' ' : op.startsWith('So what') ? ' that ' : ' ';
+    return {kind:'words', text:`${op}${sep}${body}. Did I get that right?`};
+  }
+  const qs = sentences.filter(x=>/\?$/.test(x));
+  if(qs.length && !lowL){
+    const q = qs[0];
+    if(/\byou\b|\byour\b/i.test(q)) return {kind:'feeling', text:'Sounds like you want to know where you stand before you say more. That\'s fair.'};
+    return {kind:'feeling', text:`Sounds like that's what's on your mind: ${lowerFirst(swapPerson(q), names)}`};
+  }
+  if(statements.length && !lowL && statements[0].split(/\s+/).length>=2) return {kind:'words', text:`I heard you say, "${statements[0]}." Is that right?`};
+  return {kind:'feeling', text: lowL ? 'Sounds like you\'re pretty done with all of this right now. That\'s okay.' : 'Sounds like you don\'t want to get into that right now. That\'s okay.'};
 }

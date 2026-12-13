@@ -53,7 +53,7 @@
     "safety": "Not being alone with him at the lockers; people stopping the voice-crack thing (h6a)."
   },
 
-  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc.",
+  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc. Optional 'reflect': { H: [first, pressed], ... } gives a hand-written reflection; otherwise the game paraphrases the answer.",
 
   "answers": {
     "open1": {
