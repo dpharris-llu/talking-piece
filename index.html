@@ -198,6 +198,16 @@ h2.sect{margin-top:22px}
 .slipbody{background:repeating-linear-gradient(transparent 0 27px, rgba(108,207,255,.10) 27px 28px)}
 .choice:not(.primary):not(.secondary):active{background:var(--mint)}
 .topbar .brandlogo{height:22px;width:auto;background:#fff;border-radius:6px;padding:2px 4px}
+.meters{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.meters .mt{flex:1;min-width:120px}
+.meter{display:block;height:9px;border-radius:9px;background:#dfe8e7;overflow:hidden;margin-top:3px}
+.meter span{display:block;height:100%;background:var(--brand);transition:width .4s}
+.meter.time span{background:#e8a33d}.meter.pat span{background:#447939}
+.prepbox{border:1px solid #d9e4e3;border-radius:14px;padding:10px 12px;margin:8px 0;background:#fbfefe}
+.prepbox.stories{background:var(--mint)}
+.checks{list-style:none;padding:0;margin:8px 0;columns:2;column-gap:14px;font-size:.88rem;color:#667}
+.checks li{break-inside:avoid;margin:2px 0}.checks li.ok{color:#16562d}
+@media (max-width:560px){.checks{columns:1}}
 </style>
 </head>
 <body>
@@ -485,7 +495,7 @@ function caseById(id){ return G.cases.find(c=>c.id===id); }
 function makeCase(type, R, H, ref, extra){
   const T=CASES[type];
   const c={id:'c'+(G.nextId++), type, R, H, ref, y:G.year, w:G.week, place:pick(PLACES), item:pick(ITEMS), rumor:pick(RUMORS),
-    hidden:{bully:false,mandated:null,unwilling:false,rUnwilling:false}, found:{}, pre:{}, status:'new', carry:0,
+    hidden:{bully:false,mandated:null,unwilling:false,rUnwilling:false}, found:{}, prep:newPrep(), actW:G.week, status:'new', carry:0,
     prev:null, outcome:null, proc:null, sumIdx:ri(0,T.sum.length-1)};
   Object.assign(c, extra||{});
   const r=P(R), h=P(H);
@@ -615,9 +625,12 @@ function endWeek(){
   lines.push(...G.log);
   // cases not taken -> AP. Cases with progress carry over one week.
   for(const c of G.cases){
-    if(c.status==='new' || (c.status==='prog' && c.carry>=1)){
+    if(c.y!==G.year) continue;
+    if((c.status==='new' || c.status==='prog') && apDue(c)){
       c.status='ap'; lines.push('Sent to the AP: '+suspendOrNot(c));
-    } else if(c.status==='prog'){ c.carry++; lines.push(`${CASES[c.type].label} (${nm(c.R)} & ${nm(c.H)}) is still open. It goes to the AP next week if it isn't resolved.`); }
+      if(c.prep && c.prep.R.promise){ const rp=P(c.R); rp.ft=clamp(ftOf(c.R)-15); lines.push(`You told ${nm(c.R)} this wouldn't go on their record. It did. They won't forget that.`); }
+    } else if(c.status==='prog'){ c.carry++; const act=c.actW==null?c.w:c.actW;
+      lines.push(`${CASES[c.type].label} (${nm(c.R)} & ${nm(c.H)}) is still open. ${(G.week+1-act)>=2||(G.week+1-c.w)>=3?'It goes to the AP next Friday unless something happens.':'You have time; keep it moving.'}`); }
   }
   // agreements
   for(const a of G.agreements){
@@ -735,168 +748,6 @@ function sceneMood(p){
   if(p.open>=65) return 'leaning in'; if(p.open>=45) return 'listening'; return 'guarded';
 }
 
-/* ===== PRE-CONFERENCE ===== */
-function startPre(caseId, who){
-  const c=caseById(caseId); const id=c[who]; const p=P(id); const other=who==='R'?c.H:c.R;
-  spend(1); costEnergy(4);
-  c.status = c.status==='new' ? 'prog' : c.status;
-  const S={kind:'pre', title:`Pre-conference with ${full(id)}`, sub:`${CASES[c.type].label} · ${who==='R'?'responsible':'harmed'}`, c, who, id, other,
-    lines:[], goods:[], bads:[], q:0, asked:{}, step:0, disclosed:false, willing:null, parts:[{id,calm:60,open:40}], revealed:[]};
-  say(S,null, `${nm(id)} ${isStaff(id)?'meets you in their classroom after school.':'sits down across from you in your office. '+pick(['They keep their backpack on.','They look at the door.','They pick at a thread on their sleeve.','They seem curious, a little wary.'])}`);
-  S.choices=()=>preChoices(S);
-  UI.scene=S; render();
-}
-function preRevealTrait(S, trait){ if(reveal(S.id, trait)) S.revealed.push(trait); }
-function preChoices(S){
-  const c=S.c, p=P(S.id), other=nm(S.other), ch=[];
-  if(S.disclosed && !S.disclosureHandled){
-    ch.push({label:`Gently: "Thank you for telling me. I can't keep this secret, because my job is to make sure you're safe. I'm going to talk with ${nm(counselor().id)} and make a report today, and I'll be with you through it."`, act:()=>{
-      S.disclosureHandled='report'; c.found.mandated=true; c.reported=true; G.st.reports++;
-      say(S,'you','Thank you for trusting me with that. I can\'t promise to keep it secret, because keeping you safe matters most. I\'ll be with you.');
-      say(S,S.id, isStaff(S.id)?'Okay.':'...Okay. Will I get in trouble?'); say(S,'you','No. You did the right thing by telling me.');
-      good(S,'You made the mandated report and stayed with them.', PRINCIPLES.mandated);
-      counselor().buyin=clamp(counselor().buyin+6); principal().buyin=clamp(principal().buyin+3);
-      sys(S,'The restorative process pauses. The case is now referred for safety support.');
-      S.end=true; }});
-    ch.push({label:`Promise: "This stays between us. I won't tell anyone."`, act:()=>{
-      S.disclosureHandled='secret'; c.found.mandated=true; c.secret=true;
-      say(S,'you','I promise this stays between us.'); say(S,S.id,'...Okay.');
-      bad(S,'You promised secrecy about possible abuse. That breaks your duty as a mandated reporter and leaves the student unsafe.', PRINCIPLES.mandated);
-      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'secret',id:S.id});
-      S.step=3; }});
-    ch.push({label:`Steer back: "Let's focus on what happened with ${other}."`, act:()=>{
-      S.disclosureHandled='ignore'; c.found.mandated=true;
-      say(S,'you',`Let's focus on what happened with ${other}.`); say(S,null,`${nm(S.id)} nods and stops talking. The moment is gone.`);
-      bad(S,'They disclosed possible abuse and you moved on. That is a mandated report you didn\'t make.', PRINCIPLES.mandated);
-      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'missed',id:S.id});
-      S.step=3; }});
-    return ch;
-  }
-  if(S.end) return [{label:'Finish', cls:'primary', act:()=>finishPre(S)}];
-  if(S.step===0){
-    ch.push({label:`Explain who you are and why you're meeting. Make clear that taking part is their choice. Then listen.`, tag:'With', act:()=>{
-      S.q+=2; say(S,'you','I\'m not here to decide punishments. I want to hear your side, and then you get to decide whether you want to do anything more. Nothing happens without you agreeing to it.');
-      say(S,S.id, p.traits.trust>=5? 'Okay. That\'s... different.' : 'Adults always say that.');
-      good(S,'You explained the process and that it\'s voluntary.', PRINCIPLES.voluntary); S.step=1; }});
-    ch.push({label:`Start with something human: ask how their week has been.`, tag:'Connection', act:()=>{
-      S.q+=1; say(S,'you','Before anything else, how\'s your week been?');
-      const d=domTrait(p,['home','fear','voice','pride']); preRevealTrait(S,d);
-      say(S,S.id, {home:'Long. Stuff at home is kind of a lot.',fear:'I don\'t know. I\'ve been kind of on edge.',voice:'Honestly? You\'re the first person who asked.',pride:'Fine. I\'m fine.'}[d]);
-      S.step=1; }});
-    ch.push({label:`Get to the point: "You'll be meeting with ${other} on Thursday to sort this out."`, act:()=>{
-      S.q-=2; say(S,'you',`You and ${other} are going to sit down Thursday and sort this out.`);
-      say(S,S.id, S.who==='H'?'Do I have to? I don\'t want to be in a room with them.':'Whatever.');
-      bad(S,'You told them they would be meeting instead of asking. That removed their choice.', PRINCIPLES.voluntary);
-      if(S.who==='H') S.pressured=true; S.step=1; }});
-    return ch;
-  }
-  if(S.step<3){
-    const isH=S.who==='H';
-    if(!S.asked.story) ch.push({label:`Ask for their side: "What happened, from where you sit?"`, act:()=>preStory(S)});
-    if(!S.asked.before && !isStaff(S.id)) ch.push({label:`Ask whether anything like this has happened before.`, act:()=>preBefore(S)});
-    if(!S.asked.home && !isStaff(S.id)) ch.push({label:`Ask how things are going outside of school.`, act:()=>preHome(S)});
-    if(isH && !S.asked.safe) ch.push({label:`Ask what they would need to feel safe.`, act:()=>preSafe(S)});
-    if(!isH && !S.asked.affected) ch.push({label:`Ask who they think was affected.`, act:()=>preAffected(S)});
-    if(!S.asked.willing) ch.push({label:`Explain the options (a conversation, a conference, a circle) and ask whether they'd want to meet ${other}. Make clear it's OK to say no.`, tag:'Choice', act:()=>preWilling(S)});
-    if(isH && !S.asked.push && !S.asked.willing) ch.push({label:`Encourage them: "It would really help ${other} if you agreed to meet."`, act:()=>{
-      S.asked.push=true; S.pressured=true; S.step++;
-      say(S,'you',`It would really help ${other} if you agreed to meet.`); say(S,S.id,'...I guess. If I have to.');
-      bad(S,'You asked the harmed person to meet for the responsible person\'s sake. That is pressure.', PRINCIPLES.voluntary); }});
-    if(S.step>=1 && Object.keys(S.asked).length>=1) ch.push({label:`Thank them and explain what happens next.`, cls:'secondary', act:()=>{ S.step=3; }});
-    return ch;
-  }
-  // step 3: wrap up
-  ch.push({label:'Thank them and explain what happens next.', cls:'primary', act:()=>{
-    say(S,'you','Thank you for talking with me. I\'ll check back with you before anything else happens.');
-    if(S.q>=2) say(S,null,`${nm(S.id)} looks a little lighter on the way out.`);
-    S.end=true; }});
-  return ch;
-}
-function preStory(S){
-  const c=S.c, p=P(S.id); S.asked.story=true; S.step++;
-  say(S,'you','What happened, from where you sit?');
-  const d = S.who==='R' ? domTrait(p) : domTrait(p,['fear','pride','voice','shame','anger','trust']);
-  preRevealTrait(S,d);
-  if(S.who==='R'){
-    const open = p.traits.trust*4 + S.q*8 + 20 - p.traits.pride*2;
-    if(open>=30){ say(S,S.id, `I ${fill(CASES[c.type].act,c)}. ` + pick(MOTIVE[d])); S.rOwn=true; }
-    else say(S,S.id, pick(['It wasn\'t even like that. Everybody\'s making it bigger than it was.','Ask them what they did first.','I don\'t know. Stuff happened.']));
-    if(c.hidden.bully && chance(0.5)){ say(S,S.id,'It\'s just jokes. Everybody does it to them.'); c.found.bullyHint=true; addNote(c,`${nm(S.id)} called it "just jokes. Everybody does it." That could be a pattern.`); }
-  } else {
-    say(S,S.id, fill(pick(CASES[c.type].impact),c) + ' ' + pick(HTHOUGHT[d]));
-  }
-  addNote(c, `${nm(S.id)}: ${TRAITS[d].hint}.`);
-}
-function preBefore(S){
-  const c=S.c; S.asked.before=true; S.step++;
-  say(S,'you','Has anything like this happened before?');
-  if(c.hidden.bully && S.who==='H'){
-    say(S,S.id,`...It's been every day since the start of the year. ${nm(c.R)} and their friends. If I tell, it gets worse.`);
-    c.found.bully=true; addNote(c,`⚠ Ongoing bullying: ${nm(c.H)} describes daily targeting by ${nm(c.R)} and a group. There's a real power imbalance.`);
-    good(S,'You uncovered a pattern of ongoing bullying.', PRINCIPLES.power);
-  } else if(c.hidden.bully && S.who==='R'){
-    say(S,S.id,'I mean, we mess with them sometimes. It\'s not a big deal.'); c.found.bullyHint=true;
-    addNote(c,`${nm(c.R)} admits to "messing with" ${nm(c.H)} repeatedly.`);
-  } else if(c.prev){
-    const pc=caseById(c.prev); say(S,S.id,`Yeah. ${pc?'Back in week '+pc.w+'. ':''}It never really got fixed.`);
-    addNote(c,'This conflict has happened before.');
-  } else say(S,S.id, pick(['No. This was the first time.','Not really. We used to be cool, actually.','No, we don\'t really know each other.']));
-}
-function preHome(S){
-  const c=S.c, p=P(S.id); S.asked.home=true; S.step++;
-  say(S,'you','How are things going outside of school?');
-  preRevealTrait(S,'home');
-  if(c.hidden.mandated===S.who && (S.q>=1 || p.traits.trust>=4)){
-    say(S,null,`${nm(S.id)} goes quiet for a long moment.`);
-    say(S,S.id,'Can I tell you something if you promise not to tell? It gets... scary at home when an adult there has been drinking. I stay at school late so I don\'t have to go back.');
-    say(S,null,'They pull their sleeve down over a bruise.');
-    S.disclosed=true; return;
-  }
-  if(c.hidden.mandated===S.who){ say(S,S.id,'Fine.'); say(S,null,'They answered a little too fast.'); if(G.diff==='easy') addNote(c,'Hint: something may be wrong at home. More trust might help them share.'); return; }
-  if(p.traits.home>=7){ say(S,S.id, pick(['My parents are fighting a lot. And we might have to move.','My mom works nights now, so I watch my little brothers.','My grandpa\'s sick. Everyone\'s stressed.'])); addNote(c,`${nm(S.id)} is carrying a lot at home.`); }
-  else say(S,S.id, pick(['Pretty normal.','Good, actually. My cousin\'s staying with us.','Fine. Boring.']));
-}
-function preSafe(S){
-  const c=S.c; S.asked.safe=true; S.step++; preRevealTrait(S,'fear');
-  say(S,'you','What would you need to feel safe?');
-  if(c.hidden.bully){ say(S,S.id,`I need them to not know I talked to you. Please. If they find out, it'll be worse.`); c.found.bullyHint=true; addNote(c,`${nm(c.H)} is afraid of retaliation if ${nm(c.R)} learns they spoke up.`); }
-  else if(P(S.id).traits.fear>=6) say(S,S.id,'I don\'t want to be alone with them. If there\'s a meeting, can someone I trust be there?');
-  else say(S,S.id,'I\'m okay. I just want it dealt with.');
-}
-function preAffected(S){
-  const c=S.c, p=P(S.id); S.asked.affected=true; S.step++;
-  say(S,'you','Who do you think has been affected by this?');
-  if(p.traits.shame>=6){ preRevealTrait(S,'shame'); say(S,S.id,`${nm(c.H)}. And me, I guess. I feel like everyone thinks I'm the bad kid now.`); S.q+=1; }
-  else if(p.traits.pride>=7){ preRevealTrait(S,'pride'); say(S,S.id,`${nm(c.H)}, maybe. But they were fine. They're being dramatic.`); }
-  else { say(S,S.id,`${nm(c.H)}. And probably their family. And mine, when they find out.`); S.q+=1; }
-}
-function preWilling(S){
-  const c=S.c, p=P(S.id); S.asked.willing=true; S.step++;
-  say(S,'you',`We could talk just the two of us, or sit down with ${nm(S.other)} with me there to guide it, or there are other ways. It's completely okay to say no.`);
-  if(S.who==='H'){
-    if(c.hidden.unwilling && !(S.q>=3 && !c.hidden.bully && chance(0.4))){
-      say(S,S.id,`I don't want to be in a room with them. I just want it to stop.`); S.willing=false; c.found.unwilling=true;
-      addNote(c,`${nm(c.H)} does not want to meet face to face. Honor that.`);
-      good(S,'You asked rather than assumed, and heard a "no."', PRINCIPLES.voluntary);
-    } else { say(S,S.id, isStaff(S.id)?'Yes. I\'d like to talk with them.':'...Yeah. Okay. If you\'re there.'); S.willing=true; c.found.hWilling=true; }
-  } else {
-    if(c.hidden.rUnwilling && S.q<2){ say(S,S.id,'I\'m not sitting down with them. Just give me the suspension.'); S.willing=false; c.found.rUnwilling=true; addNote(c,`${nm(c.R)} refuses to meet for now. More trust might change that.`); }
-    else { say(S,S.id,'...Fine. Yeah. I\'ll do it.'); S.willing=true; c.found.rWilling=true; if(c.hidden.rUnwilling) c.hidden.rUnwilling=false; }
-  }
-}
-function addNote(c, t){ c.notes=c.notes||[]; if(!c.notes.includes(t)) c.notes.push(t); }
-function finishPre(S){
-  const c=S.c;
-  c.pre[S.who]={q:S.q, willing:S.willing, pressured:!!S.pressured};
-  if(S.disclosureHandled==='report'){ c.status='referred'; c.outcome={referred:'report'}; G.st.resolved++; G.st.avoided++;
-    G.st.repairSum+=70; G.st.repairN++;
-    log(`You made a mandated report after ${nm(S.id)} disclosed that they're unsafe at home. The counselor is following up.`);
-    chron(`Year ${G.year}, Week ${G.week}: report`, [`${nm(S.id)} disclosed possible abuse during a pre-conference. You reported it the same day.`]);
-  } else log(`Pre-conference with ${nm(S.id)} (${CASES[c.type].label.toLowerCase()}).`);
-  if(S.revealed.length) S.goods.push({t:`You learned more about ${nm(S.id)}: `+S.revealed.map(t=>TRAITS[t].label.toLowerCase()).join(', ')+'.', why:''});
-  showDebrief(S, S.title);
-}
-
 /* ===== MEETINGS ===== */
 const PROCS = {
   conv:{label:"Restorative conversation", cost:1, energy:6, desc:"One-on-one with the responsible person, using the restorative questions. Good for lower-level harm, or when the harmed person doesn't want to meet."},
@@ -904,22 +755,24 @@ const PROCS = {
   formal:{label:"Formal conference with families", cost:4, energy:16, desc:"A prepared conference with both students and their families or supporters. Deep repair, high stakes."},
   circle:{label:"Peacemaking circle", cost:3, energy:12, desc:"A circle with the class. For harm that rippled through a group, like a chat or a rumour."},
   teacher:{label:"Conversation with the teacher", cost:1, energy:5, desc:"Meet with the teacher who wrote the referral. Subjective referrals often say as much about the adult's day as the student's."},
+  shuttle:{label:"Shuttle: letters and messages", cost:2, energy:8, desc:"You carry words back and forth so the harmed person never has to be in the room. The right route when they choose not to meet."},
+  pre:{label:"Repair during pre-conferences", cost:0, energy:0, desc:""},
   refer:{label:"Refer out", cost:0.5, energy:2, desc:"Send to the counselor, administration, or child protective services. Right when restorative work isn't safe or isn't enough."}
 };
 function mkPart(id, role, c){
   const p=P(id);
-  if(role==='fam'){ return {id:'fam:'+id, of:id, role, label:`${p.fam.name} (${nm(id)}'s ${p.fam.rel})`, calm:55, open:p.fam.stance==='defensive'||p.fam.stance==='skeptical'?35:55}; }
+  if(role==='fam'){ const fp=prepOf(c).fam[id]; return {id:'fam:'+id, of:id, role, label:`${p.fam.name} (${nm(id)}'s ${p.fam.rel})`, calm:fp?65:50, open:(p.fam.stance==='defensive'||p.fam.stance==='skeptical'?35:55)+(fp?(fp.prepared?14:6)+(fp.soft?8:0):-5)}; }
   if(role==='peer'){ return {id, role, label:nm(id), calm:65, open:50}; }
-  const t=p.traits; const pre=c.pre[role]||null;
-  let calm=62 - t.anger*2.5 - t.fear*1.5 + (pre?12+pre.q*3:-10);
-  let open=26 + t.trust*3.5 + t.voice*1.5 - t.shame*2 - t.pride*1.2 + (pre?pre.q*6:0);
+  const t=p.traits; const sd=prepOf(c)[role]; const met=sd&&sd.sessions>0;
+  let calm=62 - t.anger*2.5 - t.fear*1.5 + (met? 12 + (sd.breakPlan?5:0) + (sd.expect?3:0) : -10);
+  let open=26 + t.trust*3.5 + t.voice*1.5 - t.shame*2 - t.pride*1.2 + (met? Math.max(-6,(sd.trust-40)*0.5) + (sd.prepared?6:0) : 0);
   if(G.energy<30){ calm-=8; }
-  return {id, role, label:nm(id), calm:clamp(calm,10,90), open:clamp(open,5,90)};
+  return {id, role, label:nm(id), calm:clamp(calm,10,90), open:clamp(open,5,90), bonus:met&&sd.prepared?8:0, brk:!!(met&&sd.breakPlan)};
 }
 function startMeeting(caseId, proc){
-  const c=caseById(caseId); const pr=PROCS[proc];
-  spend(pr.cost); costEnergy(pr.energy);
-  const S={kind:'meet', proc, c, title:`${pr.label}`, sub:`${CASES[c.type].label}: ${nm(c.R)} & ${nm(c.H)}`, lines:[], goods:[], bads:[],
+  const c=caseById(caseId); const pk=PROCS[proc]; touch(c);
+  spend(pk.cost); costEnergy(pk.energy);
+  const S={kind:'meet', proc, c, title:`${pk.label}`, sub:`${CASES[c.type].label}: ${nm(c.R)} & ${nm(c.H)}`, lines:[], goods:[], bads:[],
     parts:[], phase:'open', asked:{}, acc:0, heard:0, last:null, crisis:null, used:{}, agreement:null, holder:null, unsafe:false};
   S.parts.push(mkPart(c.R,'R',c));
   if(proc!=='conv' && proc!=='teacher') S.parts.push(mkPart(c.H,'H',c));
@@ -929,13 +782,26 @@ function startMeeting(caseId, proc){
   }
   const both = S.parts.some(p=>p.role==='H');
   // what goes wrong before anyone speaks
-  if(!c.pre.R){ bad(S,`You skipped the pre-conference with ${nm(c.R)}.`, PRINCIPLES.pre); }
-  if(both && !c.pre.H){ bad(S,`You skipped the pre-conference with ${nm(c.H)}.`, PRINCIPLES.pre); }
+  const pr=prepOf(c), H=nm(c.H), R=nm(c.R);
+  S.acc = pr.R.ack; S.twoStories = pr.R.story && pr.H.story;
+  if(!pr.R.sessions){ bad(S,`You skipped the pre-conference with ${R}.`, PRINCIPLES.pre); }
+  if(both && !pr.H.sessions){ bad(S,`You skipped the pre-conference with ${H}.`, PRINCIPLES.pre); }
   if(both && c.hidden.bully){ S.unsafe=true; const h=part(S,'H'); h.calm-=20; h.open-=25; }
-  if(both && c.hidden.unwilling){ const h=part(S,'H'); h.calm-=18; h.open-=20;
-    bad(S, c.found.unwilling? `${nm(c.H)} told you they didn't want to meet, and you brought them anyway.` : `${nm(c.H)} didn't really want to be here. You never asked.`, PRINCIPLES.voluntary); }
-  if(both && c.pre.H && c.pre.H.pressured && !c.hidden.unwilling){ part(S,'H').calm-=8; }
+  const consented = pr.H.choice==='meet' || pr.H.choice==='support';
+  if(both && (pr.H.choice==='letter'||pr.H.choice==='none')){ const h=part(S,'H'); h.calm-=18; h.open-=20;
+    bad(S, `${H} told you they didn't want to meet face to face, and you brought them anyway.`, PRINCIPLES.voluntary); }
+  else if(both && c.hidden.unwilling && !(consented && !pr.H.pressured)){ const h=part(S,'H'); h.calm-=18; h.open-=20;
+    bad(S, pr.H.pressured ? `${H} only agreed because you pressured them.` : `${H} didn't really want to be here. You never asked.`, PRINCIPLES.voluntary); }
+  if(both && pr.H.pressured && !c.hidden.unwilling){ part(S,'H').calm-=8; }
   if(c.hidden.rUnwilling){ const r=part(S,'R'); r.calm-=12; r.open-=15; }
+  if(both && pr.H.supporter && (proc==='conf'||proc==='formal') && pr.H.supporter!==c.R && G.ppl[pr.H.supporter]){
+    S.parts.push({id:pr.H.supporter, role:'sup', label:nm(pr.H.supporter), calm:66, open:55}); bump(part(S,'H'),9,5);
+    good(S,`${H} had ${nm(pr.H.supporter)}, the supporter they chose, beside them.`, PRINCIPLES.prepare); }
+  else if(both && pr.H.choice==='support'){ bump(part(S,'H'),-8,-6); bad(S,`${H} asked for a supporter and walked in alone.`, PRINCIPLES.prepare); }
+  if(pr.side){ const o=part(S, pr.side==='H'?'R':'H'); if(o){ bump(o,-6,-14); bad(S,`${nm(o.id)} heard you took ${pr.side==='H'?H:R}'s side in a pre-conference. They don't trust the process.`, PRINCIPLES.impartial); } }
+  if(pr.breach && both){ bump(part(S,'H'),-10,-10); bad(S,`${H} found out you shared what they told you without asking.`, PRINCIPLES.consent); }
+  if(proc==='formal'){ const cold=[c.R,c.H].filter(id=>!isStaff(id)&&!pr.fam[id]); if(cold.length) bad(S,`${cold.map(id=>P(id).fam.name).join(' and ')} walked in without a family pre-conference.`, PRINCIPLES.family);
+    for(const id in pr.fam) if(pr.fam[id].forced){ bump(part(S,'R'),-6,-10); } }
   if(c.hidden.mandated && !c.found.mandated){ S.missedMandate=c.hidden.mandated; }
   // opening narration
   const setting = {conv:'your office',conf:'a quiet room off the library',formal:'the conference room, chairs in a circle',circle:`${hrName(P(c.R).hr)}, desks pushed back, chairs in a circle`,teacher:'an empty classroom'}[proc];
@@ -946,7 +812,7 @@ function startMeeting(caseId, proc){
   UI.scene=S; render();
 }
 const part = (S, role) => S.parts.find(p=>p.role===role);
-function quality(p){ return p.open*0.6 + p.calm*0.4 + ri(-10,10); }
+function quality(p){ return p.open*0.6 + p.calm*0.4 + ri(-10,10) + (p.bonus||0); }
 function bump(p, dc, dopen){ if(!p) return; p.calm=clamp(p.calm+dc,0,100); p.open=clamp(p.open+dopen,0,100); }
 
 const QR = {r1:'What happened?', r2:'What were you thinking about at the time?', r5:'What have you thought about since?', r3:'Who has been affected by what you did? In what way?', r4:'What do you think you need to do to make things right?'};
@@ -990,7 +856,7 @@ function answerH(S, key){
 }
 function afterTurn(S){
   for(const p of S.parts){
-    if(p.role==='peer'||p.role==='fam') continue;
+    if(p.role==='peer'||p.role==='fam'||p.role==='sup') continue;
     if(!p.crisisDone && p.calm<24){
       const t=P(p.id).traits; S.crisis={p, kind: t.anger>=6 && t.anger>=t.shame ? 'blow' : 'shut'}; p.crisisDone=true;
       if(S.crisis.kind==='blow') say(S,null,`${p.label} shoves back their chair. "${pick(['This is so stupid!','I\'m done. I\'m DONE.','Why am I even here?'])}"`);
@@ -1001,6 +867,7 @@ function afterTurn(S){
 }
 function crisisChoices(S){
   const p=S.crisis.p, ch=[];
+  if(p.brk && !S.used.brk) ch.push({label:`Use the break signal you planned with ${p.label} in the pre-conference.`, tag:'Prepared', act:()=>{ S.used.brk=true; say(S,null,`${p.label} gives the signal. You nod, and everyone takes five.`); bump(p,26,10); good(S,'The break plan from the pre-conference worked.', PRINCIPLES.prepare); S.crisis=null; }});
   if(S.crisis.kind==='blow'){
     ch.push({label:`Stay calm and name it: "This is really hard. Take a breath. We can slow down."`, act:()=>{ say(S,'you','This is really hard. Take a breath. We can slow down.'); bump(p,22,8); say(S,null,`${p.label} breathes hard, then sits back down.`); good(S,'You stayed calm and named the feeling during an outburst.', PRINCIPLES.with); S.crisis=null; }});
     ch.push({label:`Call a short break. Walk with them outside for a few minutes.`, act:()=>{ say(S,'you','Let\'s take five. Walk with me.'); S.parts.forEach(q=>bump(q,14,2)); bump(p,10,6); good(S,'You called a break when someone was flooded.', PRINCIPLES.silence); S.crisis=null; }});
@@ -1031,7 +898,7 @@ function meetChoices(S){
   const tools=[];
   if(S.last && S.reflAt!==S.turn && (S.reflN||0)<3) tools.push({label:`Reflect back what ${S.last.label} said: "What I'm hearing is..."`, tag:'Listen', act:()=>{ S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; say(S,'you','What I\'m hearing is that this has been a lot more than it looks like from the outside. Did I get that right?'); bump(S.last,6,10); say(S,S.last.id.startsWith('fam:')?null:S.last.id, S.last.open>50?'Yeah. Exactly.':'...Kind of.'); if(S.last.role==='H') S.heard+=1; if(!S.used.reflectGood){ S.used.reflectGood=true; good(S,'You reflected back what you heard.', PRINCIPLES.reflect);} }});
   if(S.last && S.pauseAt!==S.turn && (S.pauseN||0)<3) tools.push({label:`Pause. Let the silence sit.`, tag:'Silence', act:()=>{ S.pauseAt=S.turn; S.pauseN=(S.pauseN||0)+1; say(S,null,'You wait. The room is quiet.'); bump(S.last,8,8); if(S.last.open>55 && S.last.role==='R' && !S.used.pauseR){ S.used.pauseR=true; say(S,c.R,'...I didn\'t think about how it was for them. Honestly.'); S.acc+=1; } if(!S.used.pauseGood){ S.used.pauseGood=true; good(S,'You let silence do its work.', PRINCIPLES.silence);} }});
-  if(!S.used.truths && hasH) tools.push({label:`Name that people can live through the same moment differently, and both stories can be true for them.`, tag:'Roots', act:()=>{ S.used.truths=true; say(S,'you','Two people can live through the same moment differently. We don\'t have to agree on one story to hear each other.'); S.parts.forEach(p=>bump(p,6,5)); good(S,'You made room for multiple truths.', PRINCIPLES.truths); }});
+  if(!S.used.truths && hasH) tools.push({label:`Name that people can live through the same moment differently, and both stories can be true for them.`, tag:'Roots', act:()=>{ S.used.truths=true; say(S,'you','Two people can live through the same moment differently. We don\'t have to agree on one story to hear each other.'); const k=S.twoStories?2:1; S.parts.forEach(p=>bump(p,6*k,5*k)); if(S.twoStories) say(S,null,'You heard both stories separately. Neither of them is surprised the other remembers it differently.'); good(S,'You made room for multiple truths.', PRINCIPLES.truths); }});
 
   if(S.phase==='R'){
     for(const k of ['r1','r2','r5','r3']) if(!S.asked[k]) ch.push({label:`Ask ${R}: "${QR[k]}"`, tag:'Question', act:()=>answerR(S,k)});
@@ -1055,7 +922,7 @@ function meetChoices(S){
         else { say(S,c.R,`They're making it sound worse than it was.`); bump(part(S,'H'),-10,-6); }
         afterTurn(S); }});
       if(fams.length && !S.used.fam) ch.push({label:`Ask the families: "How has this affected you?"`, tag:'Question', act:()=>{ S.used.fam=true; S.holder=null;
-        for(const f of fams){ const st=P(f.of).fam.stance; say(S,null, `${f.label}: "`+(st==='defensive'?`My child is not the only one at fault here.`:st==='overwhelmed'?`I'm working two jobs. I didn't even know this was happening. I'm just... tired.`:`I was scared when the school called. I want to understand, and I want this fixed.`)+'"'); if(st==='defensive') bump(part(S,'H'),-4,-2); else { S.heard+=1; S.acc+=1; } }
+        for(const f of fams){ const fp=prepOf(c).fam[f.of]; let st=P(f.of).fam.stance; if(st==='defensive'&&fp&&fp.soft) st='protective'; say(S,null, `${f.label}: "`+(st==='defensive'?`My child is not the only one at fault here.`:st==='overwhelmed'?`I'm working two jobs. I didn't even know this was happening. I'm just... tired.`:`I was scared when the school called. I want to understand, and I want this fixed.`)+'"'); if(st==='defensive') bump(part(S,'H'),-4,-2); else { S.heard+=1; S.acc+=1; } }
         good(S,'You heard from the families. Harm ripples outward.', PRINCIPLES.with); }});
       if(peers.length && !S.used.peers) ch.push({label:`Pass the talking piece around the circle: "How has this affected our class?"`, tag:'Circle', act:()=>{ S.used.peers=true; say(S,null,'The talking piece travels around the circle.');
         for(const pp of peers){ const t=P(pp.id).traits; say(S,pp.id, pick(t.fear>=6?['It makes me scared it could be me next.','I didn\'t say anything because I was scared.']: t.voice>=6?['I saw it and didn\'t say anything. I feel bad about that.','Everyone was laughing and I didn\'t know what to do.']:['It made class feel weird.','I didn\'t think it was a big deal until now.','I want our class to be better than this.'])); reveal(pp.id, t.fear>=6?'fear':'voice'); }
@@ -1068,7 +935,7 @@ function meetChoices(S){
     if(hasH && !S.asked.h4) ch.push({label:`Ask ${H}: "${QH.h4}"`, tag:'Question', act:()=>answerH(S,'h4')});
     if(!S.asked.r4) ch.push({label:`Ask ${R}: "${QR.r4}"`, tag:'Question', act:()=>answerR(S,'r4')});
     if(!S.used.strength) ch.push({label:`Ask ${R}: "What strengths could you bring to making this right?"`, tag:'Roots', act:()=>{ S.used.strength=true; say(S,'you',`${R}, what strengths could you bring to making this right?`); const r=part(S,'R'); bump(r,6,12); say(S,c.R, r.open>=40? pick(['I\'m good at art. Maybe I could help fix it, or make something better.','I\'m loyal. If I say I\'ll do something, I do it.','People listen to me. I could tell them to stop.']) : 'I don\'t know if I have any.'); S.acc+=1; good(S,'You treated them as capable of repair.', PRINCIPLES.strengths); }});
-    if(!S.used.relay && !hasH && S.c.pre.H){ ch.push({label:`Share what ${H} told you they need.`, tag:'Relay', act:()=>{ S.used.relay=true; say(S,'you',`${H} told me what they need: "${fill(pick(CASES[c.type].needs),c)}"`); S.heard+=3; say(S,c.R, part(S,'R').open>=40?'Okay. I can do that.':'...Okay.'); good(S,`You carried ${H}'s voice into the room without making them be there.`, PRINCIPLES.voluntary); }}); }
+    if(!S.used.relay && !hasH && prepOf(c).H.story && prepOf(c).H.permission===true){ ch.push({label:`Share what ${H} told you they need, with their permission.`, tag:'Relay', act:()=>{ S.used.relay=true; const hn=prepOf(c).H.needs; say(S,'you',`${H} said I could share this. They told me: "${hn.length?CASES[c.type].needs[hn[0]]:fill(pick(CASES[c.type].needs),c)}"`); S.heard+=3; say(S,c.R, part(S,'R').open>=40?'Okay. I can do that.':'...Okay.'); good(S,`You carried ${H}'s voice into the room without making them be there.`, PRINCIPLES.voluntary); }}); }
     if(!S.freeApology && !S.used.force) ch.push({label:`Tell ${R}: "I think you owe ${H} an apology. Go ahead."`, act:()=>{ S.used.force=true; say(S,'you',`I think you owe ${H} an apology. Go ahead.`); say(S,c.R,'...Sorry.'); if(hasH){ say(S,c.H,'That doesn\'t mean anything.'); bump(part(S,'H'),-10,-8); S.heard-=1; } bump(part(S,'R'),-6,-12); bad(S,'You forced an apology.', PRINCIPLES.apology); afterTurn(S); }});
     ch.push(...tools.filter(t=>!t.label.startsWith('Name that')));
     if(S.asked.r4 || S.asked.h4 || S.used.relay) ch.push({label:`Write the agreement together.`, cls:'secondary', act:()=>{ S.phase='build'; S.pickA={}; }});
@@ -1084,7 +951,8 @@ function meetChoices(S){
 }
 function agreementOptions(S){
   const c=S.c, R=nm(c.R), H=nm(c.H), o=[];
-  CASES[c.type].repair.forEach((t,i)=>o.push({k:'rep'+i, t:fill(t,c).replace(/^([A-Z])/, m=>m)+'', who:R, v:0.14}));
+  const found=prepOf(c).H.needs.map(i=>needKey(c,i));
+  CASES[c.type].repair.forEach((t,i)=>{ const nk=NEEDMAP[c.type].r[i]; o.push({k:'rep'+i, t:fill(t,c)+(found.includes(nk)?` (meets ${H}'s need: ${NEEDS[nk].label.toLowerCase()})`:''), who:R, v:0.14, need:nk}); });
   o.push({k:'apoff', t:`${R} offers an apology in their own words, when they're ready.`, v:0.06});
   o.push({k:'apreq', t:`${R} must write an apology to ${H} by Friday.`, v:-0.12, badW:'You made an apology a requirement.'});
   o.push({k:'check', t:`You check in with both of them every couple of weeks.`, v:0.12});
@@ -1099,7 +967,10 @@ function buildChoices(S){
   const n=Object.keys(S.pickA).length;
   ch.push({label:`Read the agreement aloud and check that everyone agrees (${n} item${n===1?'':'s'})`, cls:'primary', disabled:n<1, act:()=>{
     let v=0.42; const items=[];
-    for(const o of opts) if(S.pickA[o.k]){ v+=o.v; items.push(o.t); if(o.badW) bad(S,o.badW, o.k==='apreq'?PRINCIPLES.apology:PRINCIPLES.with); }
+    const c=S.c, found=prepOf(c).H.needs.map(i=>needKey(c,i)), hidden=hiddenNeeds(c).map(i=>needKey(c,i)); let met=0, hit=0;
+    for(const o of opts) if(S.pickA[o.k]){ v+=o.v; items.push(o.t.replace(/ \(meets .*\)$/,'')); if(o.badW) bad(S,o.badW, o.k==='apreq'?PRINCIPLES.apology:PRINCIPLES.with);
+      if(o.need && found.includes(o.need)) met++; else if(o.need && hidden.includes(o.need)) hit++; }
+    v += met*0.07 + hit*0.03; if(met) good(S,`The agreement answers what ${nm(c.H)} said they need.`, PRINCIPLES.needs); else if(!hit) v-=0.05;
     if(!S.pickA.check) v-=0.05;
     v += Math.min(0.15, S.acc*0.015);
     S.agreement={items, strength:clamp(v,0.1,0.92)};
@@ -1126,7 +997,10 @@ function finishMeeting(S){
   if(S.unsafe){ repair=Math.min(repair,15); acc=Math.min(acc,30); G.st.backfires++; hp.belong=clamp(hp.belong-15); hp.traits.fear=Math.min(10,hp.traits.fear+2);
     bad(S,`This was ongoing bullying with a real power imbalance. Bringing ${nm(c.H)} face to face with ${nm(c.R)} re-victimized them.`, PRINCIPLES.power);
     principal().buyin=clamp(principal().buyin-6); G.recur.push({y:G.year,w:G.week+ri(1,3),type:c.type,R:c.R,H:c.H,prev:c.id}); }
-  if(c.hidden.unwilling && hasH) { repair-=12; G.st.backfires++; }
+  if(c.hidden.unwilling && hasH && !(['meet','support'].includes(prepOf(c).H.choice) && !prepOf(c).H.pressured)) { repair-=12; G.st.backfires++; }
+  if(prepOf(c).H.promise && hasH && !S.freeApology){ repair-=10; bad(S,`You promised ${nm(c.H)} an apology. It never really came, and now they feel let down by you too.`, PRINCIPLES.promise); }
+  if(S.proc==='shuttle' && prepOf(c).H.permission===false){ repair-=12; bad(S,`${nm(c.H)} said not to share what they told you. Carrying it anyway broke their trust.`, PRINCIPLES.consent); }
+  if(S.proc==='shuttle' && c.hidden.bully){ repair=Math.min(repair,32); G.st.backfires++; bad(S,`This was ongoing bullying. Now ${nm(c.R)} knows ${nm(c.H)} spoke up, and the messages didn't change the power imbalance.`, PRINCIPLES.power); G.recur.push({y:G.year,w:G.week+ri(1,3),type:c.type,R:c.R,H:c.H,prev:c.id}); }
   if(S.missedMandate){ G.later.push({y:G.year,w:G.week+ri(2,5),kind:'missed',id:c[S.missedMandate]}); }
   repair=Math.round(clamp(repair)); acc=Math.round(clamp(acc));
   c.status='done'; c.proc=S.proc; c.outcome={repair,acc};
@@ -1164,7 +1038,7 @@ function startTeacherTalk(caseId){
       return ch;
     }
     if(S.step===1){
-      if(c.pre.R) ch.push({label:`Share (with permission) what ${nm(c.R)} told you about their side.`, act:()=>{ say(S,'you',`${nm(c.R)} said they felt singled out. They asked why it's always them.`); say(S,t.id,'...Huh. I didn\'t know they felt that way.'); S.score+=1; bump(p,0,6); S.step=2; }});
+      if(prepOf(c).R.sessions) ch.push({label:`Share (with permission) what ${nm(c.R)} told you about their side.`, act:()=>{ say(S,'you',`${nm(c.R)} said they felt singled out. They asked why it's always them.`); say(S,t.id,'...Huh. I didn\'t know they felt that way.'); S.score+=1; bump(p,0,6); S.step=2; }});
       ch.push({label:`Look together at who they've written up this year. "What do you notice?"`, tag:'Identity', act:()=>{ say(S,'you','Can we look at who you\'ve written up this year, together? What do you notice?');
         if(p.open>=45){ say(S,t.id,'...It\'s mostly the same few kids. For things I let slide with others. That\'s hard to look at.'); t.bias=Math.max(0,t.bias-2); S.score+=2; good(S,'You invited the teacher into identity work with compassion.', 'Identity work: noticing how socialization, power, and privilege shape who gets seen as "defiant."'); }
         else { say(S,t.id,'I treat every student the same.'); t.buyin=clamp(t.buyin-3); bad(S,'They weren\'t ready to look at this yet. Trust comes first.', 'Identity work lands when there is enough relationship to hold it.'); }
@@ -1352,6 +1226,561 @@ function followUp(aid){
   toast(ok?'On track':'A bit rocky. Glad you checked.'); render();
 }
 
+/* ===== PRE-CONFERENCES (rebuilt) =====
+   A pre-conference is a separate, unhurried meeting with one person before anyone is brought together.
+   It has no fixed end: it ends when you close it, when the person has had enough (patience runs out),
+   or when the bell rings (about 60 minutes). You can hold several sessions with the same person across weeks. */
+Object.assign(PRINCIPLES, {
+  impartial:"Facilitators stay impartial. You can care about both people without taking a side. Once you pick one, the other stops trusting the process.",
+  needs:"Harm creates needs (Zehr): safety, answers, acknowledgment, having a voice, things put right. Find out what this person needs instead of guessing.",
+  consent:"What someone tells you in a pre-conference is theirs. Ask before you carry it to anyone else.",
+  prepare:"No surprises: people should know the questions, who will be there, and how to take a break before they walk in.",
+  promise:"Be honest about what a meeting can and can't do. Never promise an outcome you don't control, like an apology.",
+  options:"The harmed person chooses how to take part: face to face, with a supporter, through letters, or not at all. Every answer is okay.",
+  pacing:"Go at the person's pace. When they've had enough, the session is over, even if you didn't get through your list.",
+  family:"Families need their own preparation. A parent who walks in cold often defends or punishes. A prepared one supports."
+});
+const NEEDS = {
+  safety:{label:'Safety'}, answers:{label:'Answers'}, ack:{label:'Acknowledgment'}, restore:{label:'Making it right'},
+  voice:{label:'Being heard'}, respect:{label:'Respect'}, plan:{label:'A plan'}
+};
+// which need each of CASES[type].needs (n) and CASES[type].repair (r) speaks to
+const NEEDMAP = {
+  fight:{n:['safety','restore','ack'], r:['safety','restore','ack']},
+  theft:{n:['restore','answers','safety'], r:['restore','restore','answers']},
+  groupchat:{n:['restore','ack','safety'], r:['restore','ack','safety']},
+  cursing:{n:['answers','respect','plan'], r:['ack','plan','respect']},
+  vandalism:{n:['restore','ack','respect'], r:['restore','restore','respect']},
+  exclusion:{n:['safety','respect','plan'], r:['safety','respect','ack']},
+  rumour:{n:['restore','voice','respect'], r:['restore','ack','plan']},
+  defiance:{n:['plan','answers','respect'], r:['answers','plan','respect']}
+};
+const LIGHT_NEEDS = ['ack','answers','voice'];
+// each side remembers it differently (multiple truths)
+const STORY = {
+  fight:{R:"They got in my face first. I was defending myself.", H:"I never touched them until they shoved me."},
+  theft:{R:"I was going to give it back. I was just messing around.", H:"They took it on purpose. It sat in their locker for two days."},
+  groupchat:{R:"It was a joke. Like five people saw it.", H:"The whole grade saw it. People still send me screenshots."},
+  cursing:{R:"They called me out in front of everybody first. I'd already asked to go to the nurse.", H:"I asked them to put the phone away. That was all."},
+  vandalism:{R:"It was already messed up. We just added to it.", H:"That wall was clean on Monday. I painted it myself in August."},
+  exclusion:{R:"I never said nobody could sit with them. People just don't want to.", H:"They told everyone. I heard them say it."},
+  rumour:{R:"I only told one person. I didn't think it would spread.", H:"They told everybody. It was all over by lunch."},
+  defiance:{R:"I already moved twice that week. It's always me.", H:"I asked three times. They ignored me."}
+};
+const CHOICE_TEXT = {meet:'meet face to face', support:'meet, with a supporter there', letter:'letters or messages through you, not face to face', none:'nothing for now'};
+
+function newSide(){ return {sessions:0, trust:null, lastW:-9, lastY:0, story:false, ack:0, prepared:false, breakPlan:false, supporter:null,
+  permission:null, choice:null, willing:null, needs:[], promise:false, expect:false, pressured:false, message:null, gotMessage:false, confx:false}; }
+function newPrep(){ return {R:newSide(), H:newSide(), fam:{}, side:null, breach:false}; }
+function prepOf(c){ if(!c.prep) c.prep=newPrep(); return c.prep; }
+function touch(c){ if(c.status==='new') c.status='prog'; c.actW=G.week; }
+function hiddenNeeds(c){ const h=hstr(c.id+'|needs'); const i=h%3, j=(i+1+((h>>>4)%2))%3; return [i,j]; }
+function needKey(c,i){ return NEEDMAP[c.type].n[i]; }
+function needsLabel(c, list){ return list.map(i=>NEEDS[needKey(c,i)].label).join(', '); }
+function ftOf(id){ const p=P(id); if(p.ft==null) p.ft = isStaff(id) ? clamp(38+p.buyin/3) : clamp(22+p.traits.trust*5); return p.ft; }
+function bestFriend(id, not){
+  let best=null, bv=10;
+  for(const k in G.rel){ const v=G.rel[k]; if(v<=bv) continue; const [a,b]=k.split('|'); const o = a===id?b:b===id?a:null;
+    if(o && o!==not && G.ppl[o] && !isStaff(o)){ best=o; bv=v; } }
+  return best;
+}
+function apDue(c){ if(c.status==='new') return true; const act=c.actW==null?c.w:c.actW; return (G.week-act)>=2 || (G.week-c.w)>=3; }
+
+/* --- the session --- */
+function startPre(caseId, who){
+  const c=caseById(caseId), pr=prepOf(c), sd=pr[who], id=c[who], p=P(id), staff=isStaff(id), t=p.traits;
+  spend(1); costEnergy(4); touch(c);
+  sd.sessions++; sd.lastW=G.week; sd.lastY=G.year;
+  const n=sd.sessions;
+  const trust0 = clamp(sd.trust==null ? ftOf(id) : sd.trust-3);
+  const pat0 = staff ? 70 : clamp(46 + t.voice*2 - t.anger*2.2 - t.fear + t.trust*1.2 + (n>1?6:0), 24, 80);
+  const S={kind:'pre', title:`${n>1?'Pre-conference, session '+n:'Pre-conference'} with ${full(id)}`,
+    sub:`${CASES[c.type].label} · ${who==='R'?'responsible':'harmed'}`, c, pr, sd, who, id, other:who==='R'?c.H:c.R, staff, n,
+    lines:[], goods:[], bads:[], parts:[{id,calm:pat0,open:trust0}], revealed:[], min:0, pat:pat0, trust:trust0, used:{}, turn:0, opened:false, needAsk:0};
+  say(S,null, staff ? `${nm(id)} meets you in their classroom after the last bell.` :
+    n>1 ? `${nm(id)} comes back to your office. ` + pick(['They sit down faster this time.','They drop their backpack by the door.','They nod at you.']) :
+    `${nm(id)} sits down across from you in your office. ` + pick(['They keep their backpack on.','They look at the door.','They pick at a thread on their sleeve.','They seem curious, a little wary.']));
+  S.choices=()=>preChoices(S);
+  UI.scene=S; render();
+}
+function preRevealTrait(S, trait){ if(reveal(S.id, trait)) S.revealed.push(trait); }
+function addNote(c, t){ c.notes=c.notes||[]; if(!c.notes.includes(t)) c.notes.push(t); }
+function goodOnce(S, key, t, why){ S.used['g_'+key] || (S.used['g_'+key]=true, good(S,t,why)); }
+// every move takes time and attention
+function tick(S, minutes, dpat, dtrust){
+  S.min+=minutes; S.pat=clamp(S.pat+dpat); S.trust=clamp(S.trust+dtrust); S.turn++;
+  S.parts[0].calm=S.pat; S.parts[0].open=S.trust;
+  if(S.disclosed || S.end) return;
+  if(S.pat<=0 && !S.endedBy){ S.endedBy='them';
+    if(S.fam){ say(S,null,`${S.label}: "I have to go. Can we talk another time?"`); return; }
+    say(S,S.id, S.staff ? 'I\'m sorry, I have to get to a meeting. Can we pick this up another time?' : pick(['Can I go back to class now?','I don\'t want to talk anymore.','Are we done? I\'m done.']));
+    say(S,null, S.staff ? 'They\'re already gathering their things.' : 'They\'re already standing up.'); return; }
+  if(S.min>=60 && !S.bell){ S.bell=true; sys(S,'The bell rings. You have a minute or two left.'); }
+}
+
+function preChoices(S){
+  const c=S.c, pr=S.pr, sd=S.sd, p=P(S.id), t=p.traits, R=nm(c.R), H=nm(c.H), O=nm(S.other), isH=S.who==='H', ch=[];
+  if(S.disclosed && !S.disclosureHandled) return disclosureChoices(S);
+  if(S.end) return [{label:'Finish', cls:'primary', act:()=>finishPre(S)}];
+  if(S.endedBy==='them') return [
+    {label:`Let them go, and tell them when you'll check back.`, tag:'Respect', act:()=>{ say(S,'you','Thanks for giving me this much. I\'ll find you later this week, and you can always come find me.'); say(S,S.id,'...Okay.'); goodOnce(S,'pace','You let them end it when they\'d had enough.', PRINCIPLES.pacing); S.end=true; }},
+    {label:`Ask for "just one more minute."`, act:()=>{ say(S,'you','Just one more minute, I promise.'); say(S,null,`${nm(S.id)} sits back down, but they're gone.`); S.trust=clamp(S.trust-10); bad(S,'They told you they were done and you kept them.', PRINCIPLES.pacing); S.end=true; }}];
+  if(S.bell) return [
+    {label:`Wrap up quickly: what you heard, what happens next, and when you'll check back.`, cls:'primary', act:()=>wrapUp(S,true)},
+    {label:`Let them go.`, act:()=>{ say(S,'you','Go ahead, you\'ll be late.'); S.end=true; }}];
+  if(!S.opened){
+    if(S.n===1) ch.push({label:`Explain who you are, that this is their choice, and the one thing you can't keep private: if they aren't safe.`, tag:'Frame', act:()=>{
+      S.opened=true; sd.confx=true;
+      say(S,'you','I\'m not here to hand out punishments. I want to hear your side, and nothing happens next without you agreeing to it. What you tell me stays with me, with one exception: if I learn you\'re not safe, I have to get you help.');
+      say(S,S.id, S.staff ? 'Okay. I appreciate you coming to me.' : t.trust>=5 ? 'Okay. That\'s... different.' : 'Adults always say that.');
+      good(S,'You explained the process, that it\'s voluntary, and the limits of confidentiality.', PRINCIPLES.voluntary); tick(S,5,2,8); }});
+    else ch.push({label:`Check back in: "What's been on your mind since we talked?"`, tag:'Connection', act:()=>{
+      S.opened=true; say(S,'you','What\'s been on your mind since we talked?');
+      say(S,S.id, S.trust>=50 ? pick(['Honestly, I kept thinking about what you asked.','It\'s been a little better, I guess.','I talked to my '+(S.staff?'partner':p.fam.rel)+' about it.']) : 'Not much.');
+      good(S,'You picked up where you left off instead of starting over.', PRINCIPLES.with); tick(S,4,4,6); }});
+    ch.push({label:`Start with something human: ask how their week has been.`, tag:'Connection', act:()=>connectMove(S)});
+    if(S.n===1) ch.push({label:`Get to the point: "You'll be meeting with ${O} on Thursday to sort this out."`, act:()=>{
+      S.opened=true; say(S,'you',`You and ${O} are going to sit down Thursday and sort this out.`);
+      say(S,S.id, isH ? (S.staff?'Oh. I wasn\'t asked.':'Do I have to? I don\'t want to be in a room with them.') : 'Whatever.');
+      bad(S,'You told them they would be meeting instead of asking. That removed their choice.', PRINCIPLES.voluntary);
+      if(isH) sd.pressured=true; tick(S,2,-8,-14); }});
+    return ch;
+  }
+  const heard = S.used.story || sd.story;
+  // --- listening ---
+  if(!S.used.connect && S.turn<=2) ch.push({label:`Ask how their week has been.`, tag:'Connection', act:()=>connectMove(S)});
+  if(!S.used.story) ch.push({label: sd.story ? `Ask whether anything looks different to them now.` : `Ask for their side: "What happened, from where you sit?"`, tag:'Listen', act:()=>storyMove(S)});
+  if(S.lastSub && S.reflAt!==S.turn && (S.reflN||0)<3) ch.push({label:`Reflect back what you heard: "So what I'm hearing is..."`, tag:'Listen', act:()=>reflectMove(S)});
+  if(S.lastSub && S.pauseAt!==S.turn && (S.pauseN||0)<2) ch.push({label:`Pause. Let them fill the silence.`, tag:'Silence', act:()=>pauseMove(S)});
+  if(heard && !S.used.hardest) ch.push({label:`Ask: "What's been the hardest part of this for you?"`, tag:'Listen', act:()=>hardestMove(S)});
+  if(isH && heard && S.needAsk<2 && sd.needs.length<2) ch.push({label: sd.needs.length ? `Ask: "Is there anything else you'd need?"` : `Ask: "What do you need, for this to feel more resolved?"`, tag:'Needs', act:()=>needsMove(S)});
+  if(!S.staff && !S.used.before) ch.push({label:`Ask whether anything like this has happened before.`, act:()=>beforeMove(S)});
+  if(!S.staff && !S.used.home) ch.push({label:`Ask how things are going outside of school.`, act:()=>homeMove(S)});
+  // --- responsibility (R) ---
+  if(!isH && heard && !S.used.affected) ch.push({label:`Ask: "Who do you think has been affected by this?"`, tag:'Question', act:()=>affectedMove(S)});
+  if(!isH && heard && !S.used.persp) ch.push({label:`Ask: "What do you think this has been like for ${H}?"`, tag:'Question', act:()=>perspMove(S)});
+  if(!isH && pr.H.story && !S.used.shareH){
+    if(pr.H.permission===true) ch.push({label:`Share what ${H} told you, with their permission.`, tag:'Consent', act:()=>shareHMove(S,true)});
+    else ch.push({label:`Tell ${R} what ${H} told you about how it hit them.`, act:()=>shareHMove(S,false)});
+  }
+  // --- consent, impartiality ---
+  if(isH && heard && sd.permission==null && !S.used.perm) ch.push({label:`Ask: "Is it okay if I share some of what you told me with ${R}?"`, tag:'Consent', act:()=>permMove(S)});
+  if(heard && !S.used.side && !pr.side) ch.push({label: isH ? `Agree with them: "${R} was completely out of line."` : `Agree with them: "Sounds like ${H} kind of had it coming."`, act:()=>{
+    S.used.side=true; pr.side=S.who; say(S,'you', isH?`${R} was completely out of line.`:`Honestly, it sounds like ${H} kind of had it coming.`);
+    say(S,S.id, isH?'Right? Thank you.':'See? That\'s what I\'m saying.');
+    bad(S,`You took ${nm(S.id)}'s side. Word travels, and ${O} will hear that you're not neutral.`, PRINCIPLES.impartial); tick(S,2,3,5); }});
+  // --- preparing ---
+  if(heard && !S.staff && !sd.supporter && !S.used.sup) ch.push({label:`Ask: "If you ever did meet, who would you want there with you?"`, tag:'Prepare', act:()=>supporterMove(S)});
+  if(heard && !sd.prepared) ch.push({label:`Walk them through the questions you'd ask at a meeting, so nothing is a surprise.`, tag:'Prepare', act:()=>prepareMove(S)});
+  if(heard && !sd.breakPlan) ch.push({label:`Ask what it looks like when things get to be too much, and agree on a signal for a break.`, tag:'Prepare', act:()=>breakMove(S)});
+  if(heard && !sd.expect && !S.used.expect) ch.push({label:`Be honest about what a meeting can and can't do.`, tag:'Honesty', act:()=>expectMove(S)});
+  if(heard && !sd.promise && !S.used.promise && !S.used.expect) ch.push({label: isH ? `Reassure them: "Don't worry. ${R} will apologize to you."` : `Reassure them: "Do this and it won't go on your record."`, act:()=>{
+    S.used.promise=true; sd.promise=true; say(S,'you', isH?`Don't worry. ${R} will apologize to you.`:`Do this and it won't go on your record.`);
+    say(S,S.id, isH?'...Really? Okay.':'For real? Okay.');
+    bad(S,'You promised an outcome you don\'t control.', PRINCIPLES.promise); tick(S,2,3,4); }});
+  // --- deciding ---
+  if(isH && heard && !S.used.choice) ch.push({label:`Lay out the options: meet, meet with a supporter, letters or messages through you, or nothing for now. Any answer is okay.`, tag:'Choice', act:()=>choiceMove(S)});
+  if(isH && heard && !S.used.choice && !S.used.push && !sd.choice) ch.push({label:`Encourage them: "It would really help ${R} if you agreed to meet."`, act:()=>{
+    S.used.push=true; S.used.choice=true; sd.pressured=true; sd.choice='meet';
+    say(S,'you',`It would really help ${R} if you agreed to meet.`); say(S,S.id,'...I guess. If I have to.');
+    bad(S,'You asked the harmed person to meet for the responsible person\'s sake. That is pressure.', PRINCIPLES.voluntary); tick(S,3,-6,-8); }});
+  if(!isH && heard && !S.used.willing && sd.willing!==true) ch.push({label:`Ask whether they'd be willing to meet ${H}, hear them out, and help make it right.`, tag:'Choice', act:()=>willingMove(S)});
+  // --- early repair ---
+  if(!isH && sd.ack>=2 && !sd.message && !S.used.msg) ch.push({label:`Ask: "Is there anything you'd want ${H} to know?"`, tag:'Repair', act:()=>messageMove(S)});
+  if(isH && pr.R.message && !sd.gotMessage) ch.push({label:`Share the message ${R} asked you to carry.`, tag:'Repair', act:()=>carryMove(S)});
+  // --- closing ---
+  if(S.turn>=2){
+    ch.push({label:`Wrap up: say what you heard, what happens next, and when you'll check back.`, cls:'secondary', act:()=>wrapUp(S,false)});
+    ch.push({label:`"That's all I need. You can go."`, cls:'ghost', act:()=>{ say(S,'you','That\'s all I need. You can go.'); say(S,null,`${nm(S.id)} leaves without looking back.`); S.trust=clamp(S.trust-5); S.end=true; }});
+  }
+  return ch;
+}
+
+/* --- moves --- */
+function connectMove(S){
+  const p=P(S.id); S.used.connect=true; S.opened=true;
+  say(S,'you', S.n>1 ? 'How\'s your week been, apart from all this?' : 'Before anything else, how\'s your week been?');
+  if(S.staff){ say(S,S.id, pick(['Long. Report cards are due.','Honestly? I\'m tired.','Better now that it\'s Friday-adjacent.'])); }
+  else { const d=domTrait(p,['home','fear','voice','pride']); preRevealTrait(S,d);
+    say(S,S.id, {home:'Long. Stuff at home is kind of a lot.',fear:'I don\'t know. I\'ve been kind of on edge.',voice:'Honestly? You\'re the first person who asked.',pride:'Fine. I\'m fine.'}[d]); }
+  goodOnce(S,'connect','You connected before you asked about the harm.', PRINCIPLES.with);
+  tick(S,5,5,6);
+}
+function storyMove(S){
+  const c=S.c, p=P(S.id), t=p.traits, sd=S.sd; S.used.story=true; S.lastSub=true;
+  const again = sd.story; const claim = STORY[c.type][S.who];
+  say(S,'you', again ? 'Does any of it look different to you now?' : 'What happened, from where you sit?');
+  if(S.who==='R'){
+    const th = 38 + t.pride*1.5 + (c.hidden.bully?8:0);
+    const d=domTrait(p); preRevealTrait(S,d);
+    if(S.trust>=th){
+      say(S,S.id, `I ${fill(CASES[c.type].act,c)}. ` + pick(MOTIVE[d]) + (again ? ' I\'ve been thinking about it.' : ''));
+      if(!again) say(S,S.id, claim);
+      sd.ack=Math.max(sd.ack, again?2:1);
+    } else {
+      say(S,S.id, claim + ' ' + pick(['Everybody\'s making it bigger than it was.','Ask them what they did first.','I don\'t know. Stuff happened.']));
+    }
+    if(c.hidden.bully){ say(S,S.id,'It\'s just jokes. Everybody does it to them.'); c.found.bullyHint=true; addNote(c,`${nm(S.id)} called it "just jokes. Everybody does it." That could be a pattern.`); }
+  } else {
+    const d=domTrait(p,['fear','pride','voice','shame','anger','trust']); preRevealTrait(S,d);
+    if(S.trust>=35 || S.staff){ say(S,S.id, fill(pick(CASES[c.type].impact),c) + ' ' + pick(HTHOUGHT[d])); say(S,S.id, claim); }
+    else { say(S,S.id, claim + ' ...I don\'t really want to get into it.'); }
+  }
+  if(!again){ addNote(c, `${nm(S.id)}'s account: "${claim}"`); addNote(c, `${nm(S.id)}: ${TRAITS[domTrait(p)].hint}.`); }
+  sd.story=true;
+  if(S.pr.R.story && S.pr.H.story) goodOnce(S,'truths','You\'ve now heard both stories separately. They don\'t match, and they don\'t have to.', PRINCIPLES.truths);
+  tick(S,10,-7,3);
+}
+function reflectMove(S){
+  const c=S.c, sd=S.sd; S.reflAt=S.turn; S.reflN=(S.reflN||0)+1;
+  say(S,'you', S.who==='H' ? 'So what I\'m hearing is that this has been a lot heavier than anyone saw. Did I get that right?' : 'So what I\'m hearing is that there\'s more going on than what\'s on the referral. Is that fair?');
+  tick(S,3,5,6);
+  if(S.who==='H' && S.trust>=55 && sd.needs.length<2 && !S.used.reflNeed){
+    S.used.reflNeed=true; const hn=hiddenNeeds(c).filter(i=>!sd.needs.includes(i));
+    if(hn.length){ const i=hn[0]; sd.needs.push(i); say(S,S.id,'Yeah. Exactly. And honestly? ' + CASES[c.type].needs[i]); addNote(c,`${nm(c.H)} needs: ${NEEDS[needKey(c,i)].label.toLowerCase()}.`); }
+  } else say(S,S.id, S.trust>=50 ? 'Yeah. Exactly.' : '...Kind of.');
+  goodOnce(S,'reflect','You reflected back what you heard.', PRINCIPLES.reflect);
+}
+function pauseMove(S){
+  const p=P(S.id), sd=S.sd; S.pauseAt=S.turn; S.pauseN=(S.pauseN||0)+1;
+  say(S,null,'You wait. Ten seconds. Twenty.');
+  if(p.traits.voice>=5 || S.staff){
+    if(S.who==='R' && S.trust>=50 && sd.ack>=1 && sd.ack<3){ say(S,S.id,`...I keep thinking about how ${nm(S.c.H)} looked.`); sd.ack++; }
+    else say(S,S.id, S.staff ? '...I think I took it more personally than I let on.' : '...Nobody ever waits for me to finish.');
+    tick(S,2,3,5);
+  } else { say(S,S.id,'...'); tick(S,2,3,1); }
+  goodOnce(S,'pause','You let silence do its work.', PRINCIPLES.silence);
+}
+function hardestMove(S){
+  const p=P(S.id); S.used.hardest=true; S.lastSub=true;
+  say(S,'you','What\'s been the hardest part of this for you?');
+  const d=domTrait(p,['fear','pride','voice','shame','anger','home','trust']);
+  if(S.trust>=40 || S.staff){ preRevealTrait(S,d); say(S,S.id, HARDEST[d]); tick(S,7,-5,4); }
+  else { say(S,S.id,'I don\'t know.'); tick(S,7,-6,0); }
+}
+function needsMove(S){
+  const c=S.c, sd=S.sd; S.needAsk++; S.lastSub=true; const first=!sd.needs.length;
+  say(S,'you', first ? 'What do you need, for this to feel more resolved?' : 'Is there anything else you\'d need?');
+  const hn=hiddenNeeds(c).filter(i=>!sd.needs.includes(i));
+  if(hn.length && (S.trust >= (first?40:52) || S.staff)){
+    const i=hn[0]; sd.needs.push(i); say(S,S.id, CASES[c.type].needs[i]);
+    addNote(c,`${nm(c.H)} needs: ${NEEDS[needKey(c,i)].label.toLowerCase()}.`);
+    goodOnce(S,'needs','You asked what they need instead of deciding for them.', PRINCIPLES.needs); tick(S,7,-5,3);
+  } else { say(S,S.id, first ? 'I don\'t know. I just want it to be over.' : 'I don\'t know. Maybe? I\'d have to think.'); tick(S,7,-6,1); }
+}
+function beforeMove(S){
+  const c=S.c; S.used.before=true; S.lastSub=true;
+  say(S,'you','Has anything like this happened before?');
+  if(c.hidden.bully && S.who==='H'){
+    if(S.trust>=40){ say(S,S.id,`...It's been every day since the start of the year. ${nm(c.R)} and their friends. If I tell, it gets worse.`);
+      c.found.bully=true; addNote(c,`⚠ Ongoing bullying: ${nm(c.H)} describes daily targeting by ${nm(c.R)} and a group. There's a real power imbalance.`);
+      good(S,'You uncovered a pattern of ongoing bullying.', PRINCIPLES.power); tick(S,6,-4,4); }
+    else { say(S,S.id,'...No. It\'s fine.'); say(S,null,'They hesitated before they said it.'); addNote(c,`${nm(c.H)} hesitated when you asked if it had happened before.`); tick(S,4,-5,0); }
+  } else if(c.hidden.bully && S.who==='R'){
+    say(S,S.id,'I mean, we mess with them sometimes. It\'s not a big deal.'); c.found.bullyHint=true;
+    addNote(c,`${nm(c.R)} admits to "messing with" ${nm(c.H)} repeatedly.`); tick(S,4,-4,0);
+  } else if(c.prev){
+    const pc=caseById(c.prev); say(S,S.id,`Yeah. ${pc?'Back in week '+pc.w+'. ':''}It never really got fixed.`);
+    addNote(c,'This conflict has happened before.'); tick(S,4,-3,2);
+  } else { say(S,S.id, pick(['No. This was the first time.','Not really. We used to be cool, actually.','No, we don\'t really know each other.'])); tick(S,4,-3,1); }
+}
+function homeMove(S){
+  const c=S.c, p=P(S.id), sd=S.sd; S.used.home=true; S.lastSub=true;
+  say(S,'you','How are things going outside of school?');
+  preRevealTrait(S,'home');
+  if(c.hidden.mandated===S.who && S.trust >= (sd.confx?44:52)){
+    say(S,null,`${nm(S.id)} goes quiet for a long moment.`);
+    say(S,S.id, sd.confx ? 'You said if I wasn\'t safe you\'d have to tell someone. ...I think I want you to. It gets scary at home when an adult there has been drinking. I stay at school late so I don\'t have to go back.'
+      : 'Can I tell you something if you promise not to tell? It gets... scary at home when an adult there has been drinking. I stay at school late so I don\'t have to go back.');
+    say(S,null,'They pull their sleeve down over a bruise.');
+    S.disclosed=true; tick(S,8,0,2); return;
+  }
+  if(c.hidden.mandated===S.who){ say(S,S.id,'Fine.'); say(S,null,'They answered a little too fast.'); if(G.diff==='easy') addNote(c,'Hint: something may be wrong at home. More trust might help them share.'); tick(S,4,-4,0); return; }
+  if(p.traits.home>=7){ say(S,S.id, pick(['My parents are fighting a lot. And we might have to move.','My mom works nights now, so I watch my little brothers.','My grandpa\'s sick. Everyone\'s stressed.'])); addNote(c,`${nm(S.id)} is carrying a lot at home.`); tick(S,6,-2,5); }
+  else { say(S,S.id, pick(['Pretty normal.','Good, actually. My cousin\'s staying with us.','Fine. Boring.'])); tick(S,4,-2,2); }
+}
+function disclosureChoices(S){
+  const c=S.c;
+  return [
+    {label:`Gently: "Thank you for telling me. I can't keep this secret, because my job is to make sure you're safe. I'm going to talk with ${nm(counselor().id)} and make a report today, and I'll be with you through it."`, act:()=>{
+      S.disclosureHandled='report'; c.found.mandated=true; c.reported=true; G.st.reports++;
+      say(S,'you','Thank you for trusting me with that. I can\'t keep it secret, because keeping you safe matters most. I\'ll be with you the whole way.');
+      say(S,S.id, S.sd.confx ? '...Okay. You did say that.' : '...You said... okay. Will I get in trouble?'); say(S,'you','No. You did the right thing by telling me.');
+      if(!S.sd.confx){ S.trust=clamp(S.trust-8); bad(S,'You hadn\'t explained the limits of confidentiality up front, so the report felt like a betrayal. Say it at the start next time.', PRINCIPLES.mandated); }
+      good(S,'You made the mandated report and stayed with them.', PRINCIPLES.mandated);
+      counselor().buyin=clamp(counselor().buyin+6); principal().buyin=clamp(principal().buyin+3);
+      sys(S,'The restorative process pauses. The case is now referred for safety support.'); S.end=true; }},
+    {label:`Promise: "This stays between us. I won't tell anyone."`, act:()=>{
+      S.disclosureHandled='secret'; c.found.mandated=true; c.secret=true;
+      say(S,'you','I promise this stays between us.'); say(S,S.id,'...Okay.');
+      bad(S,'You promised secrecy about possible abuse. That breaks your duty as a mandated reporter and leaves the student unsafe.', PRINCIPLES.mandated);
+      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'secret',id:S.id}); }},
+    {label:`Steer back: "Let's focus on what happened with ${nm(S.other)}."`, act:()=>{
+      S.disclosureHandled='ignore'; c.found.mandated=true;
+      say(S,'you',`Let's focus on what happened with ${nm(S.other)}.`); say(S,null,`${nm(S.id)} nods and stops talking. The moment is gone.`);
+      bad(S,'They disclosed possible abuse and you moved on. That is a mandated report you didn\'t make.', PRINCIPLES.mandated);
+      G.st.backfires++; G.later.push({y:G.year,w:G.week+ri(2,4),kind:'missed',id:S.id}); S.trust=clamp(S.trust-15); }}];
+}
+function affectedMove(S){
+  const c=S.c, p=P(S.id), sd=S.sd; S.used.affected=true; S.lastSub=true;
+  say(S,'you','Who do you think has been affected by this?');
+  if(p.traits.pride>=7 && S.trust<60){ preRevealTrait(S,'pride'); say(S,S.id,`${nm(c.H)}, maybe. But they were fine. They're being dramatic.`); tick(S,6,-7,0); return; }
+  if(S.trust>=42){
+    if(p.traits.shame>=6){ preRevealTrait(S,'shame'); say(S,S.id,`${nm(c.H)}. And me, I guess. I feel like everyone thinks I'm the bad kid now.`); }
+    else say(S,S.id,`${nm(c.H)}. And probably their family. And mine, when they find out.`);
+    sd.ack=Math.min(3,sd.ack+1); tick(S,6,-5,3);
+  } else { say(S,S.id,'Me. I\'m the one in trouble.'); tick(S,6,-6,0); }
+}
+function perspMove(S){
+  const c=S.c, sd=S.sd; S.used.persp=true; S.lastSub=true;
+  say(S,'you',`What do you think this has been like for ${nm(c.H)}?`);
+  if(S.trust>=52){ say(S,S.id, pick(['...Probably bad. Like, everyone saw.','I don\'t know. Embarrassing? Scary, maybe.','Probably like how I felt last year, when it was me.'])); sd.ack=Math.min(3,sd.ack+1); tick(S,7,-6,3);
+    goodOnce(S,'persp','You helped them step into the other person\'s shoes.', PRINCIPLES.with); }
+  else { say(S,S.id,'How would I know? Ask them.'); tick(S,7,-10,-2); }
+}
+function shareHMove(S, permitted){
+  const c=S.c, p=P(S.id), sd=S.sd; S.used.shareH=true; S.lastSub=true;
+  say(S,'you', `${permitted?nm(c.H)+' said I could share this. ':''}They told me: "${fill(CASES[c.type].impact[hstr(c.id)%CASES[c.type].impact.length],c)}"`);
+  if(S.trust>=40 || p.traits.shame>=5){ say(S,S.id,'...I didn\'t know it was like that for them.'); sd.ack=Math.min(3,sd.ack+(p.traits.shame>=5||S.trust>=58?2:1)); tick(S,8,-4,2); }
+  else { say(S,S.id,'That\'s their side.'); sd.ack=Math.min(3,sd.ack+1); tick(S,8,-6,0); }
+  if(permitted) good(S,`You carried ${nm(c.H)}'s words with their permission.`, PRINCIPLES.consent);
+  else { S.pr.breach=true; bad(S,`You shared what ${nm(c.H)} told you without asking them first.`, PRINCIPLES.consent);
+    if(c.hidden.bully){ G.recur.push({y:G.year,w:G.week+ri(1,2),type:'rumour',R:c.R,H:c.H,prev:c.id}); bad(S,`${nm(c.R)} now knows ${nm(c.H)} talked. In a bullying situation that can bring retaliation.`, PRINCIPLES.power); } }
+}
+function permMove(S){
+  const c=S.c, sd=S.sd; S.used.perm=true;
+  say(S,'you',`Is it okay if I share some of what you told me with ${nm(c.R)}?`);
+  if(c.hidden.bully){ say(S,S.id,'No! Please. If they know I talked to you, it gets worse.'); sd.permission=false; c.found.bullyHint=true; addNote(c,`${nm(c.H)} is afraid of retaliation if ${nm(c.R)} learns they spoke up. They said no to sharing.`); }
+  else if(S.trust>=35 || S.staff){ say(S,S.id,'Yeah. I want them to know.'); sd.permission=true; }
+  else { say(S,S.id,'...Only the part about how it affected me. Not the rest.'); sd.permission=true; }
+  goodOnce(S,'perm','You asked before carrying their words to anyone.', PRINCIPLES.consent); tick(S,3,0,4);
+}
+function supporterMove(S){
+  const c=S.c, sd=S.sd; S.used.sup=true;
+  say(S,'you','If you ever did meet, who would you want there with you?');
+  const f=bestFriend(S.id, S.other); const sup = f || counselor().id; sd.supporter=sup;
+  say(S,S.id, f ? `${nm(f)}, probably. They always have my back.` : `Maybe ${nm(counselor().id)}? I don't really have anyone.`);
+  addNote(c,`${nm(S.id)} would want ${nm(sup)} with them.`); goodOnce(S,'sup','You asked who would help them feel safe.', PRINCIPLES.prepare); tick(S,4,0,3);
+}
+function prepareMove(S){
+  const sd=S.sd; sd.prepared=true;
+  say(S,'you', S.who==='R' ? 'If we meet, I\'ll ask you what happened, what you were thinking, who was affected, and what you can do to make it right. You don\'t have to have perfect answers.'
+    : 'If we meet, I\'ll ask you what you thought when it happened, how it\'s affected you, what\'s been hardest, and what you need. You can pass on any question.');
+  say(S,S.id, S.who==='R' ? 'So you\'d ask me what I was thinking. Okay. I\'ll think about it.' : 'I can pass? Okay. That helps.');
+  goodOnce(S,'prep','You walked them through the questions. No surprises.', PRINCIPLES.prepare); tick(S,10,-4,3);
+}
+function breakMove(S){
+  const p=P(S.id), t=p.traits, sd=S.sd; sd.breakPlan=true;
+  say(S,'you','What does it look like when this starts to get to be too much for you? Let\'s pick a signal, so you can take a break any time.');
+  if(t.anger>=6){ preRevealTrait(S,'anger'); say(S,S.id,'I get hot. My hands shake. If I tap the table, that means I need to walk.'); }
+  else if(t.fear>=6){ preRevealTrait(S,'fear'); say(S,S.id,'I go quiet. If I look at you, can we stop for a second?'); }
+  else say(S,S.id, S.staff?'I\'ll just say I need a minute.':'I\'ll just say "pass." Is that okay?');
+  goodOnce(S,'break','You planned for hard moments before they happen.', PRINCIPLES.prepare); tick(S,6,-1,3);
+}
+function expectMove(S){
+  const c=S.c, sd=S.sd; S.used.expect=true; sd.expect=true;
+  say(S,'you', S.who==='H' ? `I can't promise how ${nm(c.R)} will respond, or that they'll apologize. I can promise you'll be heard, you'll have a say in what happens, and you can stop any time.`
+    : `This isn't a way out of consequences, and it isn't a trial either. You'll hear how this affected people, and you'll get a say in making it right.`);
+  say(S,S.id, S.who==='H' ? '...Okay. At least that\'s honest.' : 'Okay. That\'s fair, I guess.');
+  goodOnce(S,'expect','You were honest about what a meeting can and can\'t do.', PRINCIPLES.promise); tick(S,5,-1,4);
+}
+function choiceMove(S){
+  const c=S.c, p=P(S.id), t=p.traits, sd=S.sd; S.used.choice=true;
+  say(S,'you',`There are a few ways this can go. You could sit down with ${nm(c.R)} with me there. You could bring someone you trust. I could carry letters or messages back and forth, so you never have to be in the room. Or we can leave it for now. Any of those is okay.`);
+  let choice;
+  if(S.staff) choice='meet';
+  else if(c.hidden.bully) choice='none';
+  else if(c.hidden.unwilling) choice = S.trust>=62 && t.fear<8 ? 'support' : S.trust>=35 ? 'letter' : 'none';
+  else choice = t.fear>=6 ? 'support' : 'meet';
+  sd.choice=choice;
+  const line = {meet: S.staff?'Yes. I\'d like to talk with them.':'...Yeah. Okay. If you\'re there.',
+    support: sd.supporter ? `Only if ${nm(sd.supporter)} can be there too.` : 'Only if someone I trust is there with me.',
+    letter:'I don\'t want to be in a room with them. But... maybe they could write something? And I could write back?',
+    none:'I just want it to stop. Please don\'t make me sit with them.'}[choice];
+  say(S,S.id,line);
+  if(choice==='letter'||choice==='none'){ c.found.unwilling=true; addNote(c,`${nm(c.H)} does not want to meet face to face${choice==='letter'?', but would trade letters or messages':''}. Honor that.`); }
+  else { c.found.hWilling=true; addNote(c,`${nm(c.H)} chose to ${CHOICE_TEXT[choice]}.`); }
+  if(choice==='support' && !sd.supporter && !S.used.sup) sys(S,'They want a supporter. Ask who.');
+  good(S,'You offered real options and let them choose.', PRINCIPLES.options); tick(S,8,-3,4);
+}
+function willingMove(S){
+  const c=S.c, sd=S.sd; S.used.willing=true;
+  say(S,'you',`Would you be willing to meet ${nm(c.H)}, hear them out, and help make it right? It's okay to say not yet.`);
+  const need = c.hidden.rUnwilling ? 55 : 40;
+  if(sd.ack>=1 && S.trust>=need){ say(S,S.id,'...Yeah. I\'ll do it.'); sd.willing=true; c.found.rWilling=true; c.hidden.rUnwilling=false; addNote(c,`${nm(c.R)} is willing to meet.`); tick(S,4,-2,3); }
+  else { say(S,S.id, sd.ack<1 ? 'Why would I? I didn\'t even do anything that bad.' : 'Not yet. Just give me the suspension.'); sd.willing=false; c.found.rUnwilling=true;
+    addNote(c,`${nm(c.R)} refuses to meet for now. ${sd.ack<1?'They don\'t see the harm yet.':'More trust might change that.'}`); tick(S,4,-5,0); }
+}
+function messageMove(S){
+  const c=S.c, sd=S.sd; S.used.msg=true;
+  say(S,'you',`Is there anything you'd want ${nm(c.H)} to know? I can carry it, in your words, if you want.`);
+  const text = `I'm sorry I ${fill(CASES[c.type].act,c).replace(/\bmy\b/g,'my')}. I didn't get how bad it was for you. I'm not going to do it again.`;
+  sd.message=text; say(S,S.id, `Can you tell them... "${text}"`);
+  addNote(c,`${nm(c.R)} asked you to carry a message to ${nm(c.H)}.`);
+  good(S,'They chose their own words. Nobody scripted this apology.', PRINCIPLES.apology); tick(S,6,-2,4);
+}
+function carryMove(S){
+  const c=S.c, sd=S.sd, pr=S.pr; sd.gotMessage=true; S.lastSub=true;
+  say(S,'you',`${nm(c.R)} asked me to tell you this, in their words: "${pr.R.message}"`);
+  const hn=hiddenNeeds(c).map(i=>needKey(c,i));
+  if(c.hidden.bully){ say(S,S.id,'They\'re just saying that because they got caught.'); tick(S,5,-3,2); return; }
+  if(hn.every(k=>LIGHT_NEEDS.includes(k)) && S.trust>=45){
+    say(S,null,`${nm(S.id)} is quiet for a while.`);
+    say(S,S.id,'Honestly? That\'s kind of all I needed to hear. I don\'t think I need a whole meeting.');
+    S.early=true; good(S,'Repair happened before anyone sat in a room together.', PRINCIPLES.needs); tick(S,5,4,8);
+  } else {
+    const rest=hiddenNeeds(c).filter(i=>!LIGHT_NEEDS.includes(needKey(c,i)));
+    const i=rest[0]; if(i!=null && !sd.needs.includes(i)){ sd.needs.push(i); addNote(c,`${nm(c.H)} needs: ${NEEDS[needKey(c,i)].label.toLowerCase()}.`); }
+    say(S,S.id,'Okay. That helps a little.' + (i!=null?' But ' + CASES[c.type].needs[i].charAt(0).toLowerCase()+CASES[c.type].needs[i].slice(1):''));
+    tick(S,5,2,5);
+  }
+}
+function wrapUp(S, quick){
+  const sd=S.sd;
+  say(S,'you', quick ? 'Okay, quickly: thank you. I heard you. I\'ll find you this week, and nothing happens without you knowing.' :
+    'Thank you for talking with me. Here\'s what I heard... Nothing happens without you knowing about it first. I\'ll check back with you this week.');
+  say(S,null, S.trust>=50 ? `${nm(S.id)} looks a little lighter on the way out.` : `${nm(S.id)} nods and heads out.`);
+  S.trust=clamp(S.trust+4); goodOnce(S,'wrap','You closed well: what you heard, what\'s next, when you\'ll check back.', PRINCIPLES.close); S.end=true;
+}
+
+function finishPre(S){
+  const c=S.c, sd=S.sd, p=P(S.id);
+  sd.trust=Math.round(S.trust); p.ft=Math.round((ftOf(S.id)+S.trust)/2);
+  if(S.disclosureHandled==='report'){ c.status='referred'; c.outcome={referred:'report'}; G.st.resolved++; G.st.avoided++;
+    G.st.repairSum+=70; G.st.repairN++;
+    log(`You made a mandated report after ${nm(S.id)} disclosed that they're unsafe at home. The counselor is following up.`);
+    chron(`Year ${G.year}, Week ${G.week}: report`, [`${nm(S.id)} disclosed possible abuse during a pre-conference. You reported it the same day.`]);
+  } else if(S.early){
+    const repair=Math.round(clamp(58 + S.pr.R.ack*5 + sd.needs.length*5 + (S.pr.side?-10:0) + (S.pr.breach?-8:0)));
+    resolveCase(c, repair, 50+S.pr.R.ack*10, 'pre', [`${nm(c.R)} follows through on what they told ${nm(c.H)}.`, 'You check in with both of them every couple of weeks.'], 0.62);
+    log(`${nm(c.H)} heard ${nm(c.R)}'s message through you, and it was enough. Repaired during pre-conferences. Repair ${repair}.`);
+    S.result={repair, word:'Repaired without a meeting.'};
+  } else log(`Pre-conference with ${nm(S.id)}, session ${S.n} (${CASES[c.type].label.toLowerCase()}). ${S.endedBy==='them'?'They ended it.':S.bell?'The bell ended it.':'You closed it.'}`);
+  if(S.revealed.length) S.goods.push({t:`You learned more about ${nm(S.id)}: `+S.revealed.map(t=>TRAITS[t].label.toLowerCase()).join(', ')+'.', why:''});
+  const ended = S.endedBy==='them' ? `${nm(S.id)} ended it` : S.bell ? 'The bell ended it' : 'You closed it';
+  showDebrief(S, S.early ? 'Repaired before a meeting' : `${S.title} · ${ended} after ${Math.min(60,S.min)} min`);
+}
+// shared bookkeeping when a case closes outside a full meeting
+function resolveCase(c, repair, acc, proc, items, strength){
+  const rp=P(c.R), hp=P(c.H);
+  c.status='done'; c.proc=proc; c.outcome={repair,acc};
+  G.st.resolved++; G.st.repairSum+=repair; G.st.repairN++; G.st.accSum+=acc; G.st.accN++; G.processCount++;
+  if(CASES[c.type].ap>=0.4) G.st.avoided++;
+  addRel(c.R,c.H,(repair-45)/1.6); rp.belong=clamp(rp.belong+(repair-40)/6); if(!isStaff(c.H)) hp.belong=clamp(hp.belong+(repair-45)/5);
+  G.climate=clamp(G.climate+(repair-45)/26);
+  const ref=P(c.ref); if(ref&&ref.kind==='staff') ref.buyin=clamp(ref.buyin+(repair-45)/5);
+  if(items) G.agreements.push({id:'a'+(G.nextId++), caseId:c.id, type:c.type, R:c.R, H:c.H, ref:c.ref, items, strength, made:{y:G.year,w:G.week},
+    checks:[{y:G.year,w:G.week+2},{y:G.year,w:G.week+5}], fu:0, fuTotal:0, status:'active'});
+}
+
+/* --- family pre-conference (before a formal conference) --- */
+const FAM_LINES = {
+  supportive:'I just want to help them do better. Tell me what you need from me.',
+  protective:'I\'ll be honest. I\'m worried my kid is getting blamed for everything.',
+  overwhelmed:'I work doubles. I didn\'t even know about this until you called.',
+  skeptical:'We\'ve done meetings before. Nothing changes.',
+  'eager to help':'Whatever you need, I\'ll be there.',
+  defensive:'My child is not the only one at fault here.',
+  grateful:'Thank you for calling, honestly. Most people only call when it\'s bad.'
+};
+function startFamPre(caseId, sid){
+  const c=caseById(caseId), pr=prepOf(c), st=P(sid), f=st.fam; spend(0.5); costEnergy(3); touch(c);
+  const harmed = sid===c.H; const label=`${f.name} (${nm(sid)}'s ${f.rel})`;
+  const hard = ['defensive','skeptical','protective'].includes(f.stance);
+  const S={kind:'pre', fam:true, title:`Family pre-conference: ${f.name}`, sub:`${nm(sid)}'s ${f.rel} · on the phone, then in person`, c, pr, sid, harmed, label,
+    lines:[], goods:[], bads:[], parts:[{id:'fam:'+sid, of:sid, role:'fam', label, calm:60, open:hard?30:50}], revealed:[], min:0, pat:60, trust:hard?30:50, used:{}, turn:0, opened:true, n:1, sd:{}, who:'fam', id:'fam:'+sid};
+  const F=(t)=>say(S,null,`${label}: "${t}"`);
+  say(S,null,`${f.name} picks up on the second ring.`);
+  S.choices=()=>{
+    const ch=[];
+    if(S.end) return [{label:'Finish', cls:'primary', act:()=>{
+      pr.fam[sid]={prepared:!!S.used.prep, trust:Math.round(S.trust), soft:S.trust>=55, forced:!!S.used.apol};
+      log(`Family pre-conference with ${f.name} (${nm(sid)}'s ${f.rel}).`); showDebrief(S, S.title); }}];
+    if(S.endedBy==='them') return [{label:'Thank them for their time.', cls:'primary', act:()=>{ say(S,'you','Thank you for your time. I\'ll call again before anything is scheduled.'); S.end=true; }}];
+    if(!S.used.listen) ch.push({label:`Listen first: "What's been on your mind since the school called?"`, tag:'Listen', act:()=>{ S.used.listen=true;
+      say(S,'you','What\'s been on your mind since the school called?');
+      F(harmed ? (hard?'Someone hurt my child, and nobody told me anything for two days.':'My kid came home quiet. I want to know they\'ll be okay.') : FAM_LINES[f.stance]||FAM_LINES.supportive);
+      good(S,'You listened to the family before explaining anything.', PRINCIPLES.family); tick(S,8,-2,12); }});
+    if(!S.used.explain) ch.push({label:`Explain what a conference is for: repairing harm, not punishment. Everyone gets a voice, including the family.`, tag:'Frame', act:()=>{ S.used.explain=true;
+      say(S,'you','A conference isn\'t a hearing. We talk about what happened, who was affected, and what would make it right, and you get a voice in that too.');
+      F(S.trust>=45?'Okay. That\'s not what I expected.':'We\'ll see.'); tick(S,6,-2,8); }});
+    if(!S.used.hope) ch.push({label:`Ask: "What are you hoping comes out of this?"`, tag:'Needs', act:()=>{ S.used.hope=true;
+      say(S,'you','What are you hoping comes out of this?');
+      F(harmed?'That my child feels safe walking in here again.':'That my kid learns something and doesn\'t get written off.'); tick(S,6,-2,6); }});
+    if(S.used.explain && !S.used.prep) ch.push({label:`Walk them through what you'll ask them: "How has this affected you and your family?"`, tag:'Prepare', act:()=>{ S.used.prep=true;
+      say(S,'you','At the conference I\'ll ask you how this has affected you and your family, and what you\'d like to see happen. Your child will get questions too, and they can pass.');
+      F('Okay. I can think about that.'); good(S,'The family knows what to expect.', PRINCIPLES.prepare); tick(S,8,-2,5); }});
+    if(!S.used.lect) ch.push({label:`Tell them how serious this is and what could happen to ${nm(sid)}.`, act:()=>{ S.used.lect=true;
+      say(S,'you',`I want you to understand how serious this is. ${harmed?'':'This could mean a suspension.'}`);
+      F(harmed?'I know how serious it is. It\'s my kid.':'So you\'ve already decided.'); bad(S,'You led with consequences. The family braced instead of preparing.', PRINCIPLES.with); tick(S,4,-15,-14); }});
+    if(!harmed && !S.used.apol) ch.push({label:`Ask them to make sure ${nm(sid)} apologizes at the conference.`, act:()=>{ S.used.apol=true;
+      say(S,'you',`It would help if you made sure ${nm(sid)} apologizes.`); F('Oh, they will.');
+      bad(S,'You recruited the family to force an apology.', PRINCIPLES.apology); tick(S,3,0,2); }});
+    if(S.turn>=1) ch.push({label:`Wrap up: thank them and say when you'll be in touch.`, cls:'secondary', act:()=>{ say(S,'you','Thank you. I\'ll call before anything is scheduled, and you can call me anytime.'); S.trust=clamp(S.trust+4); S.end=true; }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+
+/* --- shuttle: letters and messages, for when the harmed person chooses not to meet --- */
+function startShuttle(caseId){
+  const c=caseById(caseId), pr=prepOf(c); const pk=PROCS.shuttle; spend(pk.cost); costEnergy(pk.energy); touch(c);
+  const R=nm(c.R), H=nm(c.H);
+  const S={kind:'shuttle', proc:'shuttle', c, title:pk.label, sub:`${CASES[c.type].label}: ${R} & ${H}`, lines:[], goods:[], bads:[],
+    parts:[mkPart(c.R,'R',c)], step:0, asked:{}, acc:pr.R.ack, heard:0, used:{relay:true}, agreement:null, holder:null, phase:'shuttle'};
+  if(!pr.H.sessions) bad(S,`You never met with ${H} first. You don't know what they need or whether they want this.`, PRINCIPLES.pre);
+  if(!pr.R.sessions) bad(S,`You skipped the pre-conference with ${R}.`, PRINCIPLES.pre);
+  if(pr.H.choice==='letter') good(S,`${H} chose letters. You honored that.`, PRINCIPLES.options);
+  say(S,null,`Over the next few days you carry words between them. ${H} never has to be in the room with ${R}.`);
+  S.choices=()=>{
+    const r=part(S,'R');
+    if(S.done) return [{label:'See how it went', cls:'primary', act:()=>finishMeeting(S)}];
+    if(S.phase==='build') return buildChoices(S);
+    if(S.phase==='close') return [{label:`Close the loop: tell each of them what was agreed and when you'll check in.`, cls:'primary', act:()=>{ say(S,'you','Here\'s what we agreed. I\'ll check in with each of you in two weeks.'); good(S,'You closed the loop with both of them.', PRINCIPLES.close); S.done=true; }}];
+    const ch=[];
+    if(S.step===0){
+      ch.push({label:`Sit with ${H}: "What do you want ${R} to know? I'll carry it in your words."`, tag:'Voice', act:()=>{
+        say(S,'you',`What do you want ${R} to know? I'll carry it in your words, and only what you say I can.`);
+        say(S,c.H, fill(pick(CASES[c.type].impact),c)); S.heard+=2 + (pr.H.needs.length?1:0);
+        if(pr.H.needs.length) say(S,c.H, CASES[c.type].needs[pr.H.needs[0]]);
+        good(S,`${H}'s own words went to ${R}.`, PRINCIPLES.selfdet); S.step=1; }});
+      ch.push({label:`Save time: write a short summary of ${H}'s side yourself.`, act:()=>{
+        say(S,null,`You write: "${H} was upset by what happened."`); S.heard+=0; bad(S,`You spoke for ${H}. Their voice never reached ${R}.`, PRINCIPLES.selfdet); S.step=1; }});
+      return ch;
+    }
+    if(S.step===1){
+      ch.push({label:`Bring ${H}'s words to ${R} and let them sit with it.`, tag:'Listen', act:()=>{
+        say(S,null,`${R} reads it twice.`); S.holder=null;
+        if(quality(r)>=42){ say(S,c.R,'...I didn\'t know it was like that.'); S.acc+=2; } else { say(S,c.R,'That\'s their side.'); S.acc+=1; }
+        if(c.hidden.bully){ S.bullyShuttle=true; }
+        S.step=2; }});
+      return ch;
+    }
+    if(S.step===2){
+      ch.push({label:`Ask ${R} to write back in their own words: what happened, what they've thought about since, and what they'll do.`, tag:'With', act:()=>{
+        say(S,'you','Write back in your own words. What happened, what you\'ve thought about since, and what you\'ll do now.');
+        if(S.acc>=3){ S.letter=`I ${fill(CASES[c.type].act,c)}. I've thought about it a lot since. I didn't get what it did to you. ${fill(pick(CASES[c.type].repair),c)}`; S.acc+=2; S.freeApology=S.acc>=5; }
+        else { S.letter='Sorry about what happened.'; S.acc+=1; }
+        say(S,c.R, S.letter); S.step=3; }});
+      ch.push({label:`Tell ${R} what to write: an apology.`, act:()=>{
+        say(S,'you',`Write ${H} an apology.`); S.letter='Sorry.'; say(S,c.R,'"Sorry."'); S.used.force=true;
+        bad(S,'You dictated the apology.', PRINCIPLES.apology); S.step=3; }});
+      return ch;
+    }
+    if(S.step===3){
+      ch.push({label:`Carry ${R}'s letter to ${H}.`, tag:'Repair', act:()=>{
+        say(S,null,`${H} reads it slowly.`);
+        if(S.used.force || S.acc<3){ say(S,c.H,'That\'s it?'); S.heard+=1; }
+        else { say(S,c.H, pick(['...Okay. I believe that, actually.','I didn\'t think they\'d say all that.','That helps. It really does.'])); S.heard+=3; }
+        S.step=4; }});
+      return ch;
+    }
+    ch.push({label:`Write the agreement through both of them.`, cls:'secondary', act:()=>{ S.phase='build'; S.pickA={}; }});
+    return ch;
+  };
+  UI.scene=S; render();
+}
+
 /* ---------- VISUALS: avatars, the circle stage, icons ---------- */
 // Amplify RJ logo (cropped from the amplifyrj.com header; swap in the original file for a sharper version).
 const LOGO_URI='data:image/png;base64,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';
@@ -1423,7 +1852,7 @@ const CASE_LOOK = {
   vandalism:{icon:'🎨',col:'#16a085'}, exclusion:{icon:'🚪',col:'#2c7fb8'}, rumour:{icon:'🗣️',col:'#b03a7a'}, defiance:{icon:'⚖️',col:'#6d7b8d'}
 };
 const PRACTICE_ICON = {checkin:'⭕', agree:'📜', connect:'💬', identity:'🪞', staffcare:'☕', selfcare:'🌿'};
-const PROC_ICON = {conv:'🗨️', conf:'🤝', formal:'👪', circle:'⭕', teacher:'🍎', refer:'🛟'};
+const PROC_ICON = {shuttle:'✉️', pre:'🌱', conv:'🗨️', conf:'🤝', formal:'👪', circle:'⭕', teacher:'🍎', refer:'🛟'};
 function choiceIcon(c){
   const t=(c.tag||'')+' '+c.label;
   if(/^✓ /.test(c.label)) return '✅'; if(/^\+ /.test(c.label)) return '➕';
@@ -1563,11 +1992,11 @@ function weekTab(){
   h+=`<h2 class="sect">📥 Referrals <span class="muted small">(${oc.length})</span></h2>`;
   if(!oc.length) h+=`<p class="muted">No open referrals. Use your time for proactive practices.</p>`;
   for(const c of oc){
-    const pre=[c.pre.H?`<span class="chip good">Pre: ${esc(nm(c.H))} ✓</span>`:'', c.pre.R?`<span class="chip good">Pre: ${esc(nm(c.R))} ✓</span>`:''].join('');
+    const pr=prepOf(c); const pre=['H','R'].map(w=>pr[w].sessions?`<span class="chip good">Pre: ${esc(nm(c[w]))} ✓${pr[w].sessions>1?'×'+pr[w].sessions:''}</span>`:'').join('') + (pr.H.choice?`<span class="chip">${esc(nm(c.H))}: ${esc(CHOICE_TEXT[pr.H.choice].split(',')[0])}</span>`:'');
     const warn=(c.notes||[]).some(n=>n.startsWith('⚠'))?'<span class="chip bad">⚠ safety concern</span>':'';
     const L=CASE_LOOK[c.type];
     h+=btn(`<div class="slipband" style="background:${L.col}"><span class="slipicon">${L.icon}</span><b>${CASES[c.type].label}</b>${c.prev?' <span class="chip">repeat</span>':''}
-       <span class="stamp ${c.carry?'urgent':''}">${c.status==='new'?'NEW':c.carry?'AP FRIDAY':'IN PROGRESS'}</span></div>
+       <span class="stamp ${c.status!=='new'&&apDue(c)?'urgent':''}">${c.status==='new'?'NEW':apDue(c)?'AP FRIDAY':'IN PROGRESS'}</span></div>
       <div class="slipbody"><div class="pair">${avatar(c.R,52,'tense')}<div class="arrow">→</div>${avatar(c.H,52,isStaff(c.H)?'neutral':'down')}
         <div class="pairnames"><b>${esc(nm(c.R))}</b> <span class="muted tiny">responsible</span><br><b>${esc(nm(c.H))}</b> <span class="muted tiny">harmed</span></div></div>
       <p>${esc(caseText(c))}</p>
@@ -1608,19 +2037,17 @@ function caseView(c){
   if(c.prev){ const pc=caseById(c.prev); h+=`<p class="small warn">This has happened before${pc?` (week ${pc.w}, ${CASES[pc.type].label.toLowerCase()}${pc.outcome&&pc.outcome.apResult?', handled by the AP':''})`:''}.</p>`; }
   h+=`</div>`;
   if(c.notes&&c.notes.length) h+=`<div class="card"><h3>Case notes</h3><ul class="list">${c.notes.map(n=>`<li class="${n.startsWith('⚠')?'bad':''}">${esc(n)}</li>`).join('')}</ul></div>`;
-  h+=`<div class="card"><h3>1 · Pre-conferences</h3><p class="small muted">Meet each person separately first. Hear their story, check willingness, and look for safety and power problems.</p><div class="row">`;
-  for(const w of ['H','R']){ const id=c[w];
-    h+= c.pre[w] ? `<span class="chip good">✓ Met with ${esc(nm(id))}${c.pre[w].willing===false?' (not willing to meet)':''}</span>` :
-      btn(`Pre-conference with ${esc(nm(id))} · 1 h`,()=>startPre(c.id,w),'', !canSpend(1));
-  }
-  h+=`</div></div>`;
+  h+=prepPanel(c);
   h+=`<div class="card"><h3>2 · Choose a process</h3>`;
-  if(G.diff==='easy' && !c.pre.H && !c.pre.R) h+=`<p class="small warn">Hint: you haven't met with anyone separately yet.</p>`;
-  const procs=['conv','conf','formal']; if(T.circleOK) procs.push('circle'); if(T.subjective) procs.unshift('teacher'); procs.push('refer');
+  const pr=prepOf(c);
+  if(G.diff==='easy' && !pr.H.sessions && !pr.R.sessions) h+=`<p class="small warn">Hint: you haven't met with anyone separately yet.</p>`;
+  if(pr.H.choice) h+=`<p class="small"><b>${esc(H)} chose:</b> ${esc(CHOICE_TEXT[pr.H.choice])}.</p>`;
+  const procs=['conv','shuttle','conf','formal']; if(T.circleOK) procs.push('circle'); if(T.subjective) procs.unshift('teacher'); procs.push('refer');
   for(const k of procs){ const p=PROCS[k];
     let lbl=p.label; if(k==='conv') lbl+=` with ${R}`; if(k==='teacher') lbl=`Conversation with ${nm(c.H)}`;
-    h+=btn(`<span class="picon">${PROC_ICON[k]}</span><b>${esc(lbl)}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>`,()=>{
-      if(k==='refer') startRefer(c.id); else if(k==='teacher') startTeacherTalk(c.id); else startMeeting(c.id,k);
+    const f2f=['conf','formal','circle'].includes(k), warnTxt = f2f && (pr.H.choice==='letter'||pr.H.choice==='none') ? `<br><span class="small warn">⚠ ${esc(H)} chose not to meet face to face.</span>` : '';
+    h+=btn(`<span class="picon">${PROC_ICON[k]}</span><b>${esc(lbl)}</b> <span class="chip">${p.cost} h</span><br><span class="small muted">${p.desc}</span>${warnTxt}`,()=>{
+      if(k==='refer') startRefer(c.id); else if(k==='shuttle') startShuttle(c.id); else if(k==='teacher') startTeacherTalk(c.id); else startMeeting(c.id,k);
     },'choice', !canSpend(p.cost));
   }
   h+=btn(`<b>Send to the assistant principal now</b> <span class="chip">0 h</span><br><span class="small muted">Traditional discipline. Frees up your time, but the harm usually goes unaddressed.</span>`,()=>{
@@ -1629,11 +2056,49 @@ function caseView(c){
   return h;
 }
 
+function preMeters(S){
+  const m=(lbl,v,cls)=>`<div class="mt"><span class="tiny">${lbl}</span><span class="meter ${cls||''}"><span style="width:${Math.round(clamp(v))}%"></span></span></div>`;
+  return `<div class="meters">${m(`⏱ ${Math.min(60,S.min)} of 60 min`, S.min/60*100,'time')}${S.fam?'':m('🤝 Trust in you',S.trust)}${m('🔋 Patience',S.pat,'pat')}</div>`;
+}
+function prepPanel(c){
+  const pr=prepOf(c), H=nm(c.H), R=nm(c.R);
+  let h=`<div class="card"><h3>1 · Preparation</h3><p class="small muted">Meet each person on their own, as many times as it takes. Hear their story, find out what they need, get them ready, and let them choose what happens next. A session ends when you close it, when they've had enough, or when the bell rings.</p>`;
+  for(const w of ['H','R']){ const id=c[w], sd=pr[w]; const thisWeek = sd.lastY===G.year && sd.lastW===G.week;
+    const ck=(ok,t)=>`<li class="${ok?'ok':''}">${ok?'✓':'○'} ${esc(t)}</li>`;
+    let list = ck(sd.story,'Heard their story');
+    if(w==='H'){ list += ck(sd.needs.length>0, 'Needs: '+(sd.needs.length?needsLabel(c,sd.needs):'not found yet'));
+      list += ck(sd.permission===true, 'Permission to share: '+(sd.permission===true?'yes':sd.permission===false?'no':'not asked'));
+      list += ck(!!sd.choice, 'Their choice: '+(sd.choice?CHOICE_TEXT[sd.choice]:'not asked yet')); }
+    else { list += ck(sd.ack>=2, 'Owns what happened: '+['not yet','a little','mostly','fully'][sd.ack]);
+      list += ck(sd.willing===true, 'Willing to meet: '+(sd.willing==null?'not asked':sd.willing?'yes':'not yet'));
+      if(sd.message) list += ck(true, `Has a message for ${H}`); }
+    if(!isStaff(id)) list += ck(!!sd.supporter, 'Supporter: '+(sd.supporter?nm(sd.supporter):'not asked'));
+    list += ck(sd.prepared,'Knows the questions') + ck(sd.breakPlan,'Break signal agreed');
+    const tr = sd.trust==null ? null : sd.trust;
+    h+=`<div class="prepbox"><div class="row">${avatar(id,46,tr==null?'neutral':tr>=55?'good':tr>=35?'neutral':'tense')}<div class="grow"><b>${esc(nm(id))}</b> <span class="muted small">${w==='R'?'responsible':'harmed'} · ${sd.sessions} session${sd.sessions===1?'':'s'}</span>
+      ${tr==null?'':`<div class="mt"><span class="tiny">Trust in you</span><span class="meter"><span style="width:${tr}%"></span></span></div>`}</div></div>
+      ${sd.sessions?`<ul class="checks">${list}</ul>`:''}
+      ${thisWeek ? `<p class="tiny muted">You met this week. Give it a few days before the next session.</p>` :
+        btn(`${sd.sessions?'Another session':'Pre-conference'} with ${esc(nm(id))} · 1 h`,()=>startPre(c.id,w),'', !canSpend(1))}</div>`;
+  }
+  if(pr.R.story && pr.H.story) h+=`<div class="prepbox stories"><b>Two stories</b><p class="small">${esc(R)}: “${esc(STORY[c.type].R)}”<br>${esc(H)}: “${esc(STORY[c.type].H)}”</p><p class="tiny muted">${esc(PRINCIPLES.truths)}</p></div>`;
+  const warns=[]; if(pr.H.promise) warns.push(`You promised ${H} an apology.`); if(pr.R.promise) warns.push(`You promised ${R} this wouldn't go on their record.`);
+  if(pr.side) warns.push(`You took ${nm(c[pr.side])}'s side.`); if(pr.breach) warns.push(`You shared ${H}'s words without permission.`);
+  if(warns.length) h+=`<p class="small warn">⚠ ${warns.map(esc).join(' ')}</p>`;
+  const fams=[c.R,c.H].filter(id=>!isStaff(id));
+  if(fams.length){ h+=`<p class="small muted" style="margin-bottom:4px">Before a formal conference, prepare the families too:</p><div class="row">`;
+    for(const id of fams){ const f=P(id).fam;
+      h+= pr.fam[id] ? `<span class="chip good">✓ Talked with ${esc(f.name)}</span>` : btn(`Family pre-conference: ${esc(f.name)} (${esc(nm(id))}'s ${esc(f.rel)}) · 0.5 h`,()=>startFamPre(c.id,id),'small',!canSpend(0.5)); }
+    h+=`</div>`; }
+  return h+`</div>`;
+}
+
 /* ----- SCENE ----- */
 function sceneView(S){
   let h=`<div class="wrap"><div class="row"><div class="grow"><h2 style="margin:0">${esc(S.title)}</h2><div class="small muted">${esc(S.sub||'')}</div></div>
     <span class="chip">${G.hours} h left</span></div>`;
   h+=stageSVG(S);
+  if(S.kind==='pre') h+=preMeters(S);
   h+=`<div class="transcript">`;
   const seen=S._seen||0;
   S.lines.forEach((l,i)=>{
@@ -1898,7 +2363,8 @@ function guideHTML(){
   <h3>Circles</h3>
   <p>Peacemaking circles, as taught by Kay Pranis and others, draw on Indigenous traditions. They use a talking piece (only the holder speaks), a centerpiece, guidelines made together, and an opening and closing that mark the space as different. Everyone can pass.</p>
   <h3>Pre-conferences and voluntariness</h3>
-  <p>Before any meeting, talk with each person separately. Hear their story, explain the process, and ask whether they want to take part. The harmed person can always say no, and you carry their voice in other ways.</p>
+  <p>Before any meeting, talk with each person separately, as many times as it takes (one session per person per week). A session has no script and no fixed end: <b>you</b> close it, <b>they</b> end it when their patience runs out, or <b>the bell</b> ends it after about an hour. Watch the three meters: time, trust in you, and patience. Reflecting and silence restore patience; hard questions use it up.</p>
+<p>What a good pre-conference does: hears each story (they won't match), finds what the harmed person actually needs, checks for bullying and safety at home, asks permission before carrying anyone's words, helps the responsible person see the harm, walks both through the questions, plans a break signal, names a supporter, is honest about what a meeting can and can't promise, and lets the harmed person choose: meet, meet with a supporter, letters through you, or nothing for now. Sometimes a message carried between them is all the repair that's needed. Before a formal conference, prepare the families too.</p>
   <h3>When restorative meetings are not the answer</h3>
   <ul class="list"><li>Ongoing bullying or a big power imbalance: protect first. Make a safety plan and work with each person separately.</li>
    <li>Any sign of abuse or danger: this is a mandated report. Never promise secrecy.</li>
@@ -1916,7 +2382,16 @@ function guideHTML(){
 function saveTo(key){ try{ localStorage.setItem(key, JSON.stringify(G)); return true; }catch(e){ toast('Could not save: storage is full or blocked'); return false; } }
 function autosave(){ if(G) saveTo('tp_auto'); }
 function slotMeta(key){ const s=localStorage.getItem(key); if(!s) return ''; try{ const g=JSON.parse(s); return `${esc(g.school)} · Year ${g.year}, Week ${g.week}`; }catch(e){ return ''; } }
-function migrate(g){ g.later=g.later||[]; g.classAgree=g.classAgree||{}; g.lastCircle=g.lastCircle||{}; return g; }
+function migrate(g){ g.later=g.later||[]; g.classAgree=g.classAgree||{}; g.lastCircle=g.lastCircle||{};
+  for(const c of g.cases||[]){
+    if(!c.prep){ c.prep=newPrep(); const old=c.pre||{};
+      for(const w of ['R','H']) if(old[w]){ const sd=c.prep[w]; sd.sessions=1; sd.story=true; sd.trust=50; sd.lastW=c.w; sd.lastY=c.y;
+        if(w==='H'){ sd.pressured=!!old.H.pressured; sd.choice = old.H.willing===false ? 'letter' : old.H.willing ? 'meet' : null; if(sd.choice) sd.permission=true; }
+        else { sd.willing = old.R.willing==null ? null : !!old.R.willing; sd.ack = old.R.willing ? 1 : 0; } }
+      delete c.pre; }
+    if(c.actW==null) c.actW=c.w+(c.carry||0);
+  }
+  return g; }
 function loadFrom(key){ const s=localStorage.getItem(key); if(!s){ toast('Nothing saved there'); return; }
   try{ G=migrate(JSON.parse(s)); UI={tab:'week'}; render(); toast('Loaded'); }catch(e){ toast('That save is damaged'); } }
 function exportCode(){ return 'TP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(G)))); }

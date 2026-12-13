@@ -5,7 +5,7 @@ const path = require('path');
 const WEEKS = +(process.argv[2] || 36);
 const SHOTS = process.argv[3] || null;
 const POLICY = process.argv[4] || 'random';
-const GOOD = /Explain who you are|whether anything like this|outside of school|what they would need to feel safe|who they think was affected|Explain the options|Gently: "Thank you|Welcome everyone|Open the circle|Stop\. "I'm going|Ask .*: "What|Pass the talking piece|Move toward|Move on to|Write the agreement|Closing round|Stay calm|Give silence|Reflect back|Pause\.|Name that people|strengths|Share what|Thank them|Accept it warmly|Let the piece|Ask: "What|Model an affective|Start with yourself|Hold space|Practice together|Round:|Everyone signs|Wrap up|Finish|See how it went|You check in|Read the agreement/;
+const GOOD = /Explain who you are|Check back in|Ask for their side|Ask whether anything looks|Ask: "What do you need|Ask: "Is there anything else|Ask: "Is it okay if I share|Ask: "Who do you think|Ask: "What do you think this|Ask: "What's been the hardest|Ask: "If you ever did meet|Share what .* told you, with|Walk them through|agree on a signal|Be honest about|Lay out the options|Ask whether they'd be willing|Ask: "Is there anything you'd want|Share the message|Let them go, and tell|Listen first|Explain what a conference|Ask: "What are you hoping|Sit with|Bring .*'s words|Ask .* to write back|Carry .*'s letter|Close the loop|Use the break signal|Write the agreement through|whether anything like this|outside of school|what they would need to feel safe|who they think was affected|Explain the options|Gently: "Thank you|Welcome everyone|Open the circle|Stop\. "I'm going|Ask .*: "What|Pass the talking piece|Move toward|Move on to|Write the agreement|Closing round|Stay calm|Give silence|Reflect back|Pause\.|Name that people|strengths|Share what|Thank them|Accept it warmly|Let the piece|Ask: "What|Model an affective|Start with yourself|Hold space|Practice together|Round:|Everyone signs|Wrap up|Finish|See how it went|You check in|Read the agreement/;
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices['iPad (gen 7)'], deviceScaleFactor: 1 });
@@ -93,7 +93,7 @@ const GOOD = /Explain who you are|whether anything like this|outside of school|w
       if (n <= 1) { await back.tap(); break; }
       if (POLICY === 'skilled') {
         const texts = await procs.allTextContents(); const notes = (await page.locator('.wrap').textContent());
-        let want = /bullying|power imbalance|unsafe at home/.test(notes) ? /Refer out/ : /does not want to meet|refuses/.test(notes) ? /Restorative conversation/ : /Conversation with/.test(texts.join()) ? /Conversation with/ : /Peacemaking circle/.test(texts.join()) ? /Peacemaking circle/ : /Restorative conference/;
+        let want = /bullying|power imbalance|unsafe at home/.test(notes) ? /Refer out/ : /does not want to meet/.test(notes) ? /Shuttle/ : /refuses/.test(notes) ? /Restorative conversation/ : /Conversation with/.test(texts.join()) ? /Conversation with/ : /Peacemaking circle/.test(texts.join()) ? /Peacemaking circle/ : /Restorative conference/;
         let i = texts.findIndex(t => want.test(t)); if (i < 0) i = texts.findIndex(t => /Restorative conversation/.test(t)); if (i < 0) i = n - 1;
         await procs.nth(i).tap();
         if (/Refer out/.test(texts[i])) { const rb = page.locator('.wrap button.choice', { hasText: /mandated report|bullying safety plan/ }); await rb.first().tap(); }
