@@ -77,7 +77,7 @@ function startStoryPre(k){
   const trust0 = clamp(st.sessions>1 ? st.trust-3 : st.trust);
   const S={kind:'pre', story:true, k, id, s, st, title:`${st.sessions>1?'Session '+st.sessions+' with':'Pre-conference with'} ${s.name.first} ${s.name.last}`,
     sub:`${STORY_DATA.scenario.title} · day ${SG.day}`, lines:[], goods:[], bads:[], parts:[{id, calm:60, open:trust0}],
-    min:0, pat:60, trust:trust0, used:{}, turn:0, opened:false, last:null, lastPressed:false, n:st.sessions, revealed:[]};
+    min:0, pat:60, trust:trust0, used:{}, asked:{}, repeated:{}, turn:0, opened:false, last:null, lastPressed:false, n:st.sessions, revealed:[]};
   say(S,null, st.sessions>1 ? `${s.name.first} comes back to your office.` : `${s.name.first} sits down across from you in your office.`);
   S.choices=()=>storyChoices(S);
   UI.scene=S; UI.scrollTop=true; render();
@@ -106,13 +106,14 @@ function applySets(S, list){
     else if(key==='offers' && !st.offers.includes(val)) st.offers.push(val);
   }
 }
-function askStory(S, q){
+function askStory(S, q, again){
   const a=S.s.answers[q.id], lv=trustLevel(S.trust);
-  S.st.asked[q.id]=S.st.asked[q.id]||lv; S.last=q; S.lastPressed=false; S.lastLvl=lv;
-  say(S,'you', q.q);
+  S.st.asked[q.id]=S.st.asked[q.id]||lv; S.asked[q.id]=true; S.last=q; S.lastPressed=false; S.lastLvl=lv;
+  if(again){ S.repeated[q.id]=true; say(S,'you', 'Let me ask that again. '+q.q); }
+  else say(S,'you', q.q);
   say(S,S.id, a[lv][0]);
   applySets(S, a.sets && a.sets[lv+'.first']);
-  storyTick(S, q.parent?3:5, {H:-4,S:-6,L:-9}[lv], {H:2,S:1,L:0}[lv]);
+  storyTick(S, again?3:q.parent?3:5, {H:-4,S:-6,L:-9}[lv], {H:2,S:1,L:0}[lv]);
 }
 function pressStory(S){
   const q=S.last, a=S.s.answers[q.id], lv=trustLevel(S.trust);
@@ -145,9 +146,10 @@ function storyChoices(S){
       S.opened=true; say(S,'you','We need to talk about what happened at the lockers.'); bad(S,'You skipped the opening. They don\'t know who you are or why they\'re here.', PRINCIPLES.frame); storyTick(S,1,-8,-8); }});
     return ch;
   }
-  const qs=storyQuestions(S.k), asked=st.asked;
+  const qs=storyQuestions(S.k), asked=S.asked;
   // the person's last answer: press, reflect, pause
   if(S.last && !S.lastPressed) ch.push({label:`Press: "Say more about that."`, tag:'Press', act:()=>pressStory(S)});
+  if(S.last && !S.repeated[S.last.id]) ch.push({label:`Repeat: "Let me ask that again." (${S.last.q})`, tag:'Repeat', act:()=>askStory(S,S.last,true)});
   if(S.last && S.reflAt!==S.turn && (S.reflN||0)<4) ch.push({label:`Reflect back what you heard: "So what I'm hearing is..."`, tag:'Listen', act:()=>{
     S.reflAt=S.turn; S.reflN=(S.reflN||0)+1; say(S,'you','So what I\'m hearing is that there\'s more to this than people think. Did I get that right?');
     say(S,S.id, {H:'Yeah. Exactly.',S:'...Kind of.',L:'Whatever.'}[lv]); goodOnce(S,'reflect','You reflected back what you heard.', PRINCIPLES.reflect); storyTick(S,2,5,6); }});

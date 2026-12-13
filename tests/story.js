@@ -23,6 +23,13 @@ const path = require('path');
     const c = await choices(); if (c.some(t => re.test(t))) await tap(re);
   }
   if (dir) await p.screenshot({ path: path.join(dir, 'story-marcus.png') });
+  out.repeat = await p.evaluate(() => {
+    const S = UI.scene, q = S.last; const before = S.choices().some(c => /^Repeat/.test(c.label));
+    S.trust = 80; S.choices().find(c => /^Repeat/.test(c.label)).act();
+    const said = S.lines.slice(-2).map(l => l.text);
+    return { offered: before, line: said[0].startsWith('Let me ask that again.'), answeredAtHigh: said[1] === S.s.answers[q.id].H[0],
+      goneAfter: !S.choices().some(c => /^Repeat/.test(c.label)), notInList: !S.choices().some(c => c.label === `Ask: "${q.q}"`), canPressAgain: S.choices().some(c => /^Press/.test(c.label)) };
+  });
   const said = await p.locator('.transcript').textContent();
   out.marcusUsesContent = /Owen sent it to me|Somebody sent me a video|Ask Sofia/.test(said);
   out.marcusTrust = await p.evaluate(() => Math.round(UI.scene.trust));
@@ -60,6 +67,8 @@ const path = require('path');
   out.dayAfter = await p.evaluate(() => SG.day);
   await p.reload(); await tap(/Play the story/);
   out.persisted = await p.evaluate(() => SG.people.marcus.sessions === 1 && SG.people.sofia.sessions === 1);
+  out.freshListNextSession = await p.evaluate(() => { startStoryPre('marcus'); const S = UI.scene; S.choices().find(c => /Check back in/.test(c.label)).act();
+    const ok = S.choices().some(c => c.label === 'Ask: "What happened?"'); UI.scene = null; SG.people.marcus.sessions--; SG.people.marcus.lastDay = 0; render(); return ok; });
   out.spoilers = await (async () => { await tap(/Reveal what actually happened/); return p.locator('text=Owen recorded 9 seconds').count(); })();
   // the school-year game still starts after story mode
   await tap(/Title screen/); out.titleBack = await p.locator('text=Begin the year').count() > 0;
