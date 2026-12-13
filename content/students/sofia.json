@@ -1,0 +1,252 @@
+{
+  "id": "sofia",
+  "name": { "first": "Sofia", "last": "Reyes" },
+  "pronouns": "she/her",
+  "age": 12,
+  "grade": 7,
+  "role": "harmed",
+  "alsoResponsibleFor": "Cracking Marcus's phone screen (F11). The referral names her, not him (F14).",
+  "questionSets": ["common", "harmed", "closing"],
+
+  "profile": {
+    "who": "Serious, a strong writer, keeps a tight circle.",
+    "home": "Lives with her mom and her 4th-grade brother. Her grandmother lived with them and walked her to school until 5th grade. Her grandmother died in July.",
+    "school": "The essay was 'The Person Who Taught Me to Be Brave,' about her grandmother. Her voice broke on the last line. She is in the '7B no teachers' chat but had it muted. Owen is her lab partner.",
+    "wants": "To get through 7th grade without anyone seeing how much she misses her grandmother.",
+    "fears": "Being seen as weak. Her family has always said 'Reyes don't fold.'",
+    "carrying": "She hasn't cried at home since the funeral, because her mom is barely holding it together."
+  },
+
+  "relationships": {
+    "marcus": "Barely knows him. That's what makes it worse: he doesn't even know her.",
+    "owen": "Lab partner. Likes him fine. Has no idea he took the video.",
+    "jalen": "Knows him as Marcus's loud friend. Has heard there's a video of the lockers.",
+    "priya": "Best friends through 6th grade. They stopped talking over the summer and neither knows exactly why. Priya's message was the first in months, and it meant a lot.",
+    "amara": "Friendly, not close. Saw Amara's message in the chat and was grateful.",
+    "leo": "Doesn't really know Leo. Doesn't know he went to the office."
+  },
+
+  "knows": ["F01", "F04", "F05", "F07", "F08", "F09", "F11", "F14", "F15"],
+  "knowsPartly": {
+    "F06": "Saw the reaction count. Doesn't know who viewed it.",
+    "F10": "Knows copies are going around; someone in 8th grade has it, and her brother saw it at the bus stop.",
+    "F12": "Has heard someone filmed the lockers. Hasn't seen it."
+  },
+  "doesNotKnow": ["F02", "F03", "F13", "F16"],
+
+  "admits": {
+    "H": "Everything, including knocking the phone down, that the essay was about her grandmother, and how much it hurt.",
+    "S": "That a video was posted and that she knocked the phone down, but frames it as fairness and the referral.",
+    "L": "Only that she broke his phone, said bitterly. Gives nothing about how she feels."
+  },
+
+  "secrets": [
+    { "id": "priya", "text": "Priya's message was the first since June. She misses Priya.", "revealedBy": "h1a", "level": "H", "pressed": true },
+    { "id": "video_mom", "text": "Her mom thinks this is only about the phone. She doesn't know about the video.", "revealedBy": "h3a", "level": "H", "pressed": true },
+    { "id": "notcrying", "text": "She hasn't cried at home since the funeral. Science was the first place she felt she could.", "revealedBy": "h4a", "level": "H", "pressed": false }
+  ],
+
+  "needs": {
+    "restore": "The video gone, every copy (h6).",
+    "ack": "Marcus understanding what the essay was about, not a quick 'sorry' (h6, h8c).",
+    "respect": "Not being the only one with a referral (h6, h6b).",
+    "safety": "Not being alone with him at the lockers; people stopping the voice-crack thing (h6a)."
+  },
+
+  "_answerFormat": "answers[questionId] = { H: [first, pressed], S: [first, pressed], L: [first, pressed] }. H = high trust, S = suspicious, L = low trust. Optional 'sets' lists game effects keyed 'H.first', 'H.pressed', etc.",
+
+  "answers": {
+    "open1": {
+      "H": ["Because of the video. And because I broke Marcus's phone.", "I know I'm in trouble too. I'm not going to pretend I'm not."],
+      "S": ["Because I got written up.", "Everyone acts like I just attacked him for no reason."],
+      "L": ["Because I'm getting suspended, right?", "Just tell me what's going to happen."]
+    },
+    "open1a": {
+      "H": ["That I hit Marcus. I didn't. I hit his phone.", "And that the video's still going around. Somebody in 8th grade has it now."],
+      "S": ["That I'm 'aggressive.'", "That's what the paper said. Physical aggression."],
+      "L": ["Doesn't matter.", "Everybody's heard something."]
+    },
+    "open1b": {
+      "H": ["Tired. I didn't sleep.", "Kind of scared you're going to make me sit with him."],
+      "S": ["Fine.", "I don't like being pulled out of class. People notice."],
+      "L": ["Like I want to leave.", "I'm not doing this right now."]
+    },
+    "open2": {
+      "H": ["Okay.", "Can you tell me if I'm getting suspended first?"],
+      "S": ["Okay.", "Is it actually different, or does it just sound different?"],
+      "L": ["Go ahead.", "You're going to say it anyway."]
+    },
+    "open2a": {
+      "H": ["Does my mom have to hear about the video?", "Will Marcus know what I tell you?"],
+      "S": ["Is Marcus getting in trouble too?", "Or just me?"],
+      "L": ["No.", "Am I getting suspended or not?"]
+    },
+    "open2b": {
+      "H": ["Can I have some water?", "And can we not talk about the essay part yet?"],
+      "S": ["No.", "Just don't tell me how I should feel."],
+      "L": ["No.", "For this to be over."]
+    },
+
+    "h1": {
+      "H": ["Marcus posted a video of me reading my essay in the group chat. I was crying in it. He wrote 'sofia crying over her own essay.'", "And this morning I asked him to take it down. He said it was a joke, and I knocked his phone out of his hand. It cracked."],
+      "S": ["Someone posted a video of me. Then I got written up.", "Okay, I knocked his phone down. After he laughed at me."],
+      "L": ["I broke his phone. That's what everyone cares about.", "Read the referral."]
+    },
+    "h1a": {
+      "H": ["Priya sent me a screenshot. Like 9:30. I had the chat muted.", "Priya hasn't texted me since June. When I saw her name I thought something good happened."],
+      "S": ["Monday night.", "Somebody sent it to me."],
+      "L": ["Doesn't matter.", "Monday."],
+      "sets": { "H.pressed": ["reveal:priya"] }
+    },
+    "h1b": {
+      "H": ["I watched it. Then I read every comment. Amara said delete it. He said relax.", "I didn't sleep. I kept checking if it was still there. It was."],
+      "S": ["Nothing. I went to bed.", "I checked it a few times."],
+      "L": ["Nothing.", "I already said."]
+    },
+    "h2": {
+      "H": ["That everybody saw me cry.", "About her. About my grandma. And they were laughing at that."],
+      "S": ["That it was messed up.", "That everybody would see."],
+      "L": ["I didn't think anything.", "Why does everybody keep asking what I think?"]
+    },
+    "h2a": {
+      "H": ["That I should've just not read it out loud.", "That my grandma would be so mad. At them. Not at me."],
+      "S": ["Who sent it to him.", "Somebody in that class took it. I don't know who."],
+      "L": ["Nothing.", "That I hate this school."]
+    },
+    "h2b": {
+      "H": ["Nothing. I just lay there. In the morning I went straight to his locker.", "I wasn't planning to touch his phone. He said 'it's a joke' and smiled, and my hand just did it."],
+      "S": ["I went to school.", "I told him to take it down. He wouldn't."],
+      "L": ["Went to school.", "Got written up, obviously."]
+    },
+    "h3": {
+      "H": ["I don't want to go to science. I don't want to go anywhere people were.", "People keep doing the voice-crack thing in the hall."],
+      "S": ["It's annoying.", "People keep bringing it up."],
+      "L": ["None.", "I'm fine."]
+    },
+    "h3a": {
+      "H": ["At school I'm just waiting for someone to bring it up. At home I'm acting normal.", "My mom thinks this is about the phone. She doesn't know about the video."],
+      "S": ["School's worse. Home's fine.", "My mom's mad about the referral."],
+      "L": ["It's fine.", "Nothing's different."],
+      "sets": { "H.pressed": ["reveal:video_mom"] }
+    },
+    "h3b": {
+      "H": ["My mom's already stressed. Now she's getting calls from school.", "And my little brother saw it on someone's phone at the bus stop. He's in 4th grade."],
+      "S": ["My mom has to take off work for this, probably.", "That's on me now, I guess."],
+      "L": ["They don't know.", "Leave my family out of it."]
+    },
+    "h4": {
+      "H": ["That it was about my grandma.", "That the one time I cried about her, everybody laughed."],
+      "S": ["The referral. I'm the one in trouble.", "And people laughing."],
+      "L": ["This. Right now.", "Being here."]
+    },
+    "h4a": {
+      "H": ["...I haven't cried at home since the funeral. Not once. My mom's barely okay.", "I cried in science because it was the first place I felt like I could. And now look."],
+      "S": ["No.", "Maybe. I'm not telling you, though."],
+      "L": ["No.", "Nobody needs to know anything."],
+      "sets": { "H.first": ["reveal:notcrying", "trust+5"] }
+    },
+    "h5": {
+      "H": ["Not like this.", "In 5th grade somebody took my notebook and read my poems out loud. My grandma told me Reyes don't fold."],
+      "S": ["No.", "Not with Marcus."],
+      "L": ["No.", "Why, are you making a file?"]
+    },
+    "h5a": {
+      "H": ["No. I barely know Marcus. That's what's weird. He doesn't even know me.", "Owen's my lab partner. He'd know if somebody was filming. I haven't asked him."],
+      "S": ["No.", "I don't even know him."],
+      "L": ["No.", "No."]
+    },
+    "h5b": {
+      "H": ["My grandma.", "She's the only one I ever told stuff to."],
+      "S": ["No.", "Telling doesn't do anything."],
+      "L": ["No.", "No."]
+    },
+    "h6": {
+      "H": ["I need it gone. Every copy.", "And I need him to know what it was about. Not just 'sorry.'"],
+      "S": ["The referral gone.", "And the video. Everywhere."],
+      "L": ["Nothing from him.", "Just leave me alone."],
+      "sets": { "H.first": ["need:restore"], "H.pressed": ["need:ack"], "S.first": ["need:respect"], "S.pressed": ["need:restore"] }
+    },
+    "h6a": {
+      "H": ["Knowing people will stop doing the voice thing.", "Not being at the lockers alone with him. Can I switch lockers?"],
+      "S": ["I'm not scared of him.", "Maybe if people stopped bringing it up."],
+      "L": ["I'm safe.", "I don't need protecting."],
+      "sets": { "H.pressed": ["need:safety"] }
+    },
+    "h6b": {
+      "H": ["If the video's actually gone. And he actually gets it.", "And if it's not just me with a referral. I'll pay for the screen, I don't care. If he deletes every copy."],
+      "S": ["If the referral's gone.", "If it's fair."],
+      "L": ["Nothing. It's already ruined.", "When everyone forgets. So never."],
+      "sets": { "H.pressed": ["need:respect", "offers:pay_screen"] }
+    },
+    "h6c": {
+      "H": ["Can someone tell Priya thank you? Or... I could.", "I miss her."],
+      "S": ["No.", "Maybe that Amara doesn't get in trouble for saying something."],
+      "L": ["No.", "No."]
+    },
+    "h7": {
+      "H": ["Yes. The part about my grandma. He should know.", "Not the part about my mom. Or crying at home."],
+      "S": ["Some of it.", "Depends what."],
+      "L": ["No.", "He doesn't get to know anything about me."],
+      "sets": { "H.first": ["permission:partial"], "S.first": ["permission:partial"], "L.first": ["permission:no"] }
+    },
+    "h7a": {
+      "H": ["What the essay was about. And that people are still doing it in the hall.", "And that I'll pay for the screen."],
+      "S": ["That the video's still going around.", "That I'm not the only one who did something."],
+      "L": ["None.", "Tell him I'm getting suspended. He'll love that."]
+    },
+    "h7b": {
+      "H": ["My mom. And that I haven't cried at home.", "And don't tell him I didn't sleep."],
+      "S": ["Anything personal.", "Don't tell him I was upset."],
+      "L": ["All of it.", "Everything."]
+    },
+    "h8": {
+      "H": ["I want the video gone and I want this to be over.", "Maybe I want him to say it to my face. I don't know yet."],
+      "S": ["I want it to be done.", "Without me getting suspended."],
+      "L": ["I want to leave.", "It won't go anywhere."]
+    },
+    "h8a": {
+      "H": ["Maybe meet. If Priya could be there. Or someone.", "Or he could write it first. And then I'd decide."],
+      "S": ["Maybe a message.", "I don't want to sit with him."],
+      "L": ["Neither.", "Neither. I said neither."],
+      "sets": { "H.first": ["choice:support"], "H.pressed": ["choice:letter"], "S.first": ["choice:letter"], "S.pressed": ["choice:letter"], "L.first": ["choice:none"], "L.pressed": ["choice:none"] }
+    },
+    "h8b": {
+      "H": ["Priya. If she would.", "Or my mom. But I don't want her to see the video."],
+      "S": ["Nobody.", "Maybe Amara."],
+      "L": ["Nobody.", "I don't need anyone."],
+      "sets": { "H.first": ["supporter:priya"], "H.pressed": ["supporter:mom"], "S.pressed": ["supporter:amara"] }
+    },
+    "h8c": {
+      "H": ["That he knows what it was about. And that he's sorry, for real.", "That he'll tell people to delete it. In the chat, where everyone saw."],
+      "S": ["That he deleted every copy.", "And that he's not going to do it again."],
+      "L": ["Nothing he says matters.", "Nothing."],
+      "sets": { "H.first": ["need:ack"], "H.pressed": ["need:restore"] }
+    },
+
+    "close1": {
+      "H": ["Who took the video. Nobody's asked me that.", "It had to be someone in that class. And I sit with them every day."],
+      "S": ["No.", "Ask Marcus who sent it to him."],
+      "L": ["No.", "No."]
+    },
+    "close2": {
+      "H": ["Make sure my mom hears it from me. Not from a phone call.", "And help me with the locker thing."],
+      "S": ["Get the referral taken off.", "That's it."],
+      "L": ["Nothing.", "To go back to class."]
+    },
+    "close2a": {
+      "H": ["If you don't make me do anything.", "If you're honest about what's going to happen."],
+      "S": ["If it actually changes something.", "If you're not on his side."],
+      "L": ["Nothing.", "Nothing."]
+    },
+    "close3": {
+      "H": ["Yeah.", "Not during science."],
+      "S": ["Okay.", "Not in front of people."],
+      "L": ["Fine.", "Don't call me out of class."]
+    },
+    "close3a": {
+      "H": ["The library before school. I get here early.", "Or the nurse's office at lunch. I've been eating there lately."],
+      "S": ["Lunch.", "Just send a note."],
+      "L": ["I don't know.", "You'll find me."]
+    }
+  }
+}
