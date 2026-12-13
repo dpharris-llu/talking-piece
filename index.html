@@ -2171,7 +2171,7 @@ function titleScreen(){
   UI.newDiff = UI.newDiff || 'standard';
   const ring=Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2-Math.PI/2; return `<div class="ringseat" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%">${avatar('demo'+i+'x',46,i%3?'good':'neutral')}</div>`;}).join('');
   return `<div class="wrap"><div class="title-hero"><div class="ring">${ring}<div class="orbit"><div class="orbiter">${FEATHER}</div></div><div class="fire">🔥</div></div><div class="logo-pill" style="margin-top:18px"><img class="logo" src="${LOGO_URI}" alt="Amplify RJ, Restorative Justice" width="200"></div><div class="presents">presents</div><h1 class="title" style="margin-top:4px">The Talking Piece</h1>
-  <p class="muted">A year as a restorative practices facilitator at a middle school.<br>Repair harm. Build trust. Keep the circle going.</p></div>
+  <p class="muted">A year as a restorative practices facilitator at a middle school.<br>Build Trust. Repair Harm. Keep the circle going.</p></div>
   ${auto?`<div class="card"><h3>Continue</h3><p class="muted small">${meta}</p>${btn('Continue',()=>{ loadFrom('tp_auto'); },'primary')}</div>`:''}
   <div class="card"><h3>New school year</h3>
    <label class="small muted">School name (leave blank for a random one)</label>
